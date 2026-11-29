@@ -105,6 +105,7 @@
       foot: "Tabloul renaște din parametrii lui, chiar aici, în browserul tău. Nimic nu este trimis nicăieri.",
       newer: "Tabloul acesta e făcut cu o Seva mai nouă decât pagina, care încă nu știe să-l deseneze.", newerApp: " Se deschide în aplicație.",
       invalidHead: "Linkul a ajuns tăiat", invalid: "Dacă l-ai primit pe WhatsApp, mesajul e lung și linkul se vede doar pe jumătate. Apasă întâi „Citește mai mult” (Read more) sub mesaj, apoi atinge din nou linkul.",
+      arrived: "Din codul linkului au ajuns %d caractere.",
       noneHead: "Aici se deschid tablourile dăruite", none: "Seva face tablouri din gestul mâinii tale. Pe unele le păstrezi, pe altele le dăruiești.",
       failed: "Tabloul nu a putut fi desenat în acest browser."
     },
@@ -124,6 +125,7 @@
       foot: "The piece is reborn from its parameters, right here in your browser. Nothing is sent anywhere.",
       newer: "This piece was made with a newer Seva than this page, which cannot draw it yet.", newerApp: " It opens in the app.",
       invalidHead: "The link arrived cut short", invalid: "If you received it on WhatsApp, the message is long and only part of the link is shown. Tap \"Read more\" under the message first, then tap the link again.",
+      arrived: "%d characters of the link's code arrived.",
       noneHead: "Gifted pieces open here", none: "Seva makes pictures from the gesture of your hand. Some you keep, some you give away.",
       failed: "The piece could not be drawn in this browser."
     }
@@ -140,7 +142,7 @@
   var code = location.hash ? location.hash.substring(1) : "";
 
   // butoanele și rândurile de jos, după telefon
-  function actions(withCode, stays) {
+  function actions(withCode, stays, broken) {
     if (android) {
       if (withCode) {
         show("open", T.open).href = "intent://g/" + code + "#Intent;scheme=seva;package=ro.ovidiu.seva;S.browser_fallback_url=" + encodeURIComponent(playUrl) + ";end";
@@ -149,7 +151,7 @@
     } else if (ios) {
       // Pe iPhone, până la aplicația din App Store, Seva este varianta din browser (../app/): darul intră în colecția de acolo.
       if (withCode) { show("open", T.keepHere).href = "../app/#g=" + code; show("info", T.ios + (stays ? T.iosStay : "")); }
-      else { show("open", T.openHere).href = "../app/"; show("info", T.iosPlain); }
+      else if (!broken) { show("open", T.openHere).href = "../app/"; show("info", T.iosPlain); }   // cu un link tăiat, butonul ar duce într-o Seva fără dar
     }
     else { show("play", T.play); show("info", T.other); }
   }
@@ -159,7 +161,9 @@
   var piece = window.Seva ? Seva.decode(code) : null;
   if (!window.Seva || !piece) {
     if (!window.Seva) words(T.title, T.failed); else words(T.invalidHead, T.invalid);
-    actions(!window.Seva);   // fără compozitor, butonul spre aplicație încă are rost; cu un cod stricat, nu
+    actions(!window.Seva, false, !!window.Seva);   // fără compozitor, butonul spre aplicație încă are rost; cu un cod stricat, nu
+    // câte caractere au ajuns: ca omul să ne poată spune unde i-a tăiat telefonul linkul
+    if (window.Seva) show("foot", T.arrived.replace("%d", String(code.length)));
     return;
   }
 
