@@ -83,7 +83,7 @@
   <p id="update" class="muted" hidden></p>
   <p id="foot" class="muted" hidden></p>
 </main>
-<script src="seva.js?v=9"></script>
+<script src="seva.js?v=11"></script>
 <script>
 (function () {
   "use strict";
@@ -139,7 +139,9 @@
   var android = /Android/i.test(ua);
   var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
   var playUrl = "https://play.google.com/store/apps/details?id=ro.ovidiu.seva";
-  var code = location.hash ? location.hash.substring(1) : "";
+  var arrived = location.hash ? location.hash.substring(1) : "";
+  // linkurile făcute pe iPhone poartă codul doar în litere și cifre (vezi Seva.linkCode); aici redevine codul obișnuit
+  var code = window.Seva && Seva.codeFromLink ? Seva.codeFromLink(arrived) : arrived;
 
   // butoanele și rândurile de jos, după telefon
   function actions(withCode, stays, broken) {
@@ -163,7 +165,7 @@
     if (!window.Seva) words(T.title, T.failed); else words(T.invalidHead, T.invalid);
     actions(!window.Seva, false, !!window.Seva);   // fără compozitor, butonul spre aplicație încă are rost; cu un cod stricat, nu
     // câte caractere au ajuns: ca omul să ne poată spune unde i-a tăiat telefonul linkul
-    if (window.Seva) show("foot", T.arrived.replace("%d", String(code.length)));
+    if (window.Seva) show("foot", T.arrived.replace("%d", String(arrived.length)));
     return;
   }
 

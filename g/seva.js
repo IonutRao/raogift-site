@@ -2067,6 +2067,19 @@
    * Din codul de după # al unui link: tabloul, cu tot ce poartă. Întoarce null dacă nu e un cod de Seva.
    * newer = vine de la o Seva mai nouă decât pagina; atunci nu ghicim tabloul.
    */
+  /**
+   * Codul, cum călătorește în linkurile făcute în varianta din browser: doar litere și cifre. WhatsApp pe iPhone taie
+   * linkul la prima liniuță, iar un cod obișnuit (base64 pentru adrese) are liniuțe și linii de subliniere. Aici „0” se
+   * scrie „00”, „-” se scrie „01”, „_” se scrie „02”, iar în față stă litera „s”, cu care un cod obișnuit nu începe niciodată.
+   */
+  function linkCode(code) { return "s" + String(code).replace(/[0_-]/g, (c) => (c === "0" ? "00" : c === "-" ? "01" : "02")); }
+  /** Codul obișnuit, din ce a venit în link: forma de mai sus, sau direct codul (linkurile făcute de aplicația de Android). */
+  function codeFromLink(text) {
+    text = String(text);
+    if (text.charAt(0) !== "s") return text;
+    return text.slice(1).replace(/0([012])/g, (m, d) => (d === "0" ? "0" : d === "1" ? "-" : "_"));
+  }
+
   function decode(code) {
     try {
       let b64 = String(code).replace(/-/g, "+").replace(/_/g, "/");
@@ -2306,6 +2319,6 @@
     render, ink, Path, Recorder, Canvas2D, NullCanvas,
     renderEnvelope, decode, signature, paramsFromPiece, CODE_VERSION, GEN, SHEET,
     renderBack, stampFor, stampDate, renderEnvelopePal,
-    tierOf, renderBlank, distill, encode, envelopeKey, NOTE_MAX, features,
+    tierOf, renderBlank, distill, encode, envelopeKey, NOTE_MAX, features, linkCode, codeFromLink,
     ARMONIE, NEON, PASTEL, TUS, BRUT, REGISTERS, _internals: { f, F, hsv, luminance, contrast, mix, generate, wobble } };
 });
