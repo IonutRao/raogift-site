@@ -85,7 +85,7 @@
   <p id="update" class="muted" hidden></p>
   <p id="foot" class="muted" hidden></p>
 </main>
-<script src="seva.js?v=11"></script>
+<script src="seva.js?v=12"></script>
 <script>
 (function () {
   "use strict";
@@ -142,7 +142,7 @@
   var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
   var playUrl = "https://play.google.com/store/apps/details?id=ro.ovidiu.seva";
   var arrived = location.hash ? location.hash.substring(1) : "";
-  // linkurile făcute pe iPhone poartă codul doar în litere și cifre (vezi Seva.linkCode); aici redevine codul obișnuit
+  // în link, codul are o bară după fiecare 40 de semne (vezi Seva.linkCode); aici redevine codul obișnuit
   var code = window.Seva && Seva.codeFromLink ? Seva.codeFromLink(arrived) : arrived;
 
   // butoanele și rândurile de jos, după telefon

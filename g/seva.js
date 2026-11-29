@@ -2068,14 +2068,19 @@
    * newer = vine de la o Seva mai nouă decât pagina; atunci nu ghicim tabloul.
    */
   /**
-   * Codul, cum călătorește în linkurile făcute în varianta din browser: doar litere și cifre. WhatsApp pe iPhone taie
-   * linkul la prima liniuță, iar un cod obișnuit (base64 pentru adrese) are liniuțe și linii de subliniere. Aici „0” se
-   * scrie „00”, „-” se scrie „01”, „_” se scrie „02”, iar în față stă litera „s”, cu care un cod obișnuit nu începe niciodată.
+   * Codul, cum călătorește în link: cu o bară „/” după fiecare 40 de semne. WhatsApp pe iPhone nu recunoaște ca link un
+   * șir lung și legat de litere și cifre de după # (probat pe 29 nov. 2026: 1000 de semne legate ajung tăiate de tot,
+   * iar 2000 și 4000 cu o pauză la fiecare 40 ajung întregi). Bara nu face parte din alfabetul codului, așa că
+   * aplicația de Android o sare singură la citire, chiar și cea veche (android.util.Base64 trece peste semnele străine).
    */
-  function linkCode(code) { return "s" + String(code).replace(/[0_-]/g, (c) => (c === "0" ? "00" : c === "-" ? "01" : "02")); }
-  /** Codul obișnuit, din ce a venit în link: forma de mai sus, sau direct codul (linkurile făcute de aplicația de Android). */
+  const LINK_GROUP = 40;
+  function linkCode(code) { return String(code).replace(new RegExp("(.{" + LINK_GROUP + "})(?=.)", "g"), "$1/"); }
+  /**
+   * Codul obișnuit, din ce a venit în link: fără bare. Înțelege și forma de o zi a linkurilor /d/ (29 nov. 2026):
+   * „s” în față, apoi „00” pentru „0”, „01” pentru „-”, „02” pentru „_”.
+   */
   function codeFromLink(text) {
-    text = String(text);
+    text = String(text).replace(/[\/\s]/g, "");
     if (text.charAt(0) !== "s") return text;
     return text.slice(1).replace(/0([012])/g, (m, d) => (d === "0" ? "0" : d === "1" ? "-" : "_"));
   }

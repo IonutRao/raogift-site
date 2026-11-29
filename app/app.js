@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "11";
+  var BUILD = "12";
   // limba: cea aleasă în Despre, altfel a telefonului
   var lang = (function () {
     var chosen = null;
@@ -660,9 +660,8 @@
   /** Linkul darului: plicul din familia de culori a tabloului, în limba celui care dăruiește, apoi codul. */
   function giftLink(p) {
     var envelope = T.giftLang + Seva.envelopeKey(Seva.paramsFromPiece(p, lang)) + (p.secret && p.note ? "s" : "") + (p.occasion === 1 ? "b" : p.occasion === 2 ? "c" : "");
-    // adresa /d/ și codul doar din litere și cifre: WhatsApp pe iPhone taie linkul la prima liniuță. Aplicația de Android
-    // (până la 1.1) nu deschide direct aceste linkuri; pagina de dar îi dă mai departe codul obișnuit, la „Deschide în Seva”.
-    return "https://sevarao.com/d/" + envelope + "/#" + Seva.linkCode(Seva.encode(p, Store.author() || "", Store.authorId()));
+    // codul pleacă cu o bară după fiecare 40 de semne (Seva.linkCode): altfel WhatsApp pe iPhone nu îl recunoaște ca link
+    return "https://sevarao.com/g/" + envelope + "/#" + Seva.linkCode(Seva.encode(p, Store.author() || "", Store.authorId()));
   }
 
   /** Fereastra de partajare a telefonului. Întoarce, prin then, true dacă darul a plecat și false dacă omul a închis fereastra. */
