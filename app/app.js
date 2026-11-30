@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "12";
+  var BUILD = "13";
   // limba: cea aleasă în Despre, altfel a telefonului
   var lang = (function () {
     var chosen = null;
@@ -67,8 +67,8 @@
       aboutGiftB1: "Tabloul pleacă într-un plic închis, printr-un link.",
       aboutGiftB2: "Pe spate poți scrie un gând, o singură dată.",
       aboutGiftB3: "Top secret: se citește o dată, apoi arde.",
-      aboutGiftB4: "De ocazie: zi de naștere sau Crăciun, cu plic de sărbătoare.",
-      aboutGift: "Un tablou poate fi dăruit: pleacă din colecția ta și rămâne doar amintirea lui. Pleacă într-un plic închis, în culorile lui, ca să rămână o surpriză; cine îl primește îl deschide în Seva și îl adaugă în colecția lui, cu numele tău pe el. Când îl dăruiești poți scrie un gând pe spate: tabloul se întoarce cu o atingere. Gândul poate fi marcat top secret; ce se întâmplă atunci afli când primești unul. Poți spune și că darul e pentru o zi de naștere sau, în preajma sărbătorilor, pentru Crăciun: atunci ajunge într-un plic de sărbătoare, se deschide cu sărbătoarea lui și își poartă ștampila pe spate. Un tablou primit poate fi dăruit mai departe. Primirea și dăruirea sunt mereu gratuite.",
+      aboutGiftB4: "De ocazie: „La mulți ani” (zi de naștere sau onomastică) ori Crăciun, cu plic de sărbătoare.",
+      aboutGift: "Un tablou poate fi dăruit: pleacă din colecția ta și rămâne doar amintirea lui. Pleacă într-un plic închis, în culorile lui, ca să rămână o surpriză; cine îl primește îl deschide în Seva și îl adaugă în colecția lui, cu numele tău pe el. Când îl dăruiești poți scrie un gând pe spate: tabloul se întoarce cu o atingere. Gândul poate fi marcat top secret; ce se întâmplă atunci afli când primești unul. Poți spune și că darul e de „La mulți ani” (o zi de naștere sau o onomastică) ori, în preajma sărbătorilor, de Crăciun: atunci ajunge într-un plic de sărbătoare, se deschide cu sărbătoarea lui și își poartă ștampila pe spate. Un tablou primit poate fi dăruit mai departe. Primirea și dăruirea sunt mereu gratuite.",
       aboutRarityTitle: "Tablouri rare",
       aboutRarityB1: "Raritatea se află abia când apeși Păstrează.",
       aboutRarityB2: "Zece șanse pe zi, la fel pentru toți.",
@@ -131,7 +131,7 @@
       gift: "Dăruiește", giftLang: "r", gifted: "Dăruit", givenTab: "Dăruite", giftFailed: "Nu am putut pregăti darul.", linkCopied: "Linkul darului a fost copiat.",
       giftAsk: "Tabloul va pleca din colecția ta și va rămâne doar amintirea lui. Pleacă într-un plic închis; cine îl primește îl deschide și, dacă are Seva, îl adaugă în colecția lui.\n\nÎn WhatsApp, așteaptă o clipă să apară plicul deasupra mesajului, apoi trimite.",
       giftAskNow: "Tabloul pleacă într-un plic închis; cine îl primește îl deschide și, dacă are Seva, îl adaugă în colecția lui. La tine rămâne doar amintirea lui.\n\nÎn WhatsApp, așteaptă o clipă să apară plicul deasupra mesajului, apoi trimite.",
-      giftNoteHint: "Un gând pentru cel care îl primește (opțional)", secretCheck: "Top secret", occasionBirthday: "Zi de naștere", occasionChristmas: "Crăciun",
+      giftNoteHint: "Un gând pentru cel care îl primește (opțional)", secretCheck: "Top secret", occasionBirthday: "La mulți ani", occasionChristmas: "Crăciun",
       givenEmpty: "Nu ai dăruit încă niciun tablou. Când o vei face, urma lui va rămâne aici.",
       turnOver: "Întoarce", fromWho: "de la %s", topSecret: "TOP SECRET",
       stamp: ["", "LA MULȚI ANI", "CRĂCIUN FERICIT"], wish: ["", "La mulți ani!", "Crăciun fericit!"],
