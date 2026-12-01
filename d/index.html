@@ -85,7 +85,7 @@
   <p id="update" class="muted" hidden></p>
   <p id="foot" class="muted" hidden></p>
 </main>
-<script src="seva.js?v=14"></script>
+<script src="seva.js?v=15"></script>
 <script>
 (function () {
   "use strict";
@@ -107,6 +107,7 @@
       foot: "Tabloul renaște din parametrii lui, chiar aici, în browserul tău. Nimic nu este trimis nicăieri.",
       newer: "Tabloul acesta e făcut cu o Seva mai nouă decât pagina, care încă nu știe să-l deseneze.", newerApp: " Se deschide în aplicație.",
       invalidHead: "Linkul a ajuns tăiat", invalid: "Dacă l-ai primit pe WhatsApp, mesajul e lung și linkul se vede doar pe jumătate. Apasă întâi „Citește mai mult” (Read more) sub mesaj, apoi atinge din nou linkul.",
+      tooLong: "Tabloul acesta are foarte multe linii, iar linkul lui e prea lung pentru un mesaj WhatsApp pe iPhone, care arată doar o parte din el. Tablourile făcute cu Seva de acum încolo încap întotdeauna.",
       arrived: "Din codul linkului au ajuns %d caractere.",
       noneHead: "Aici se deschid tablourile dăruite", none: "Seva face tablouri din gestul mâinii tale. Pe unele le păstrezi, pe altele le dăruiești.",
       failed: "Tabloul nu a putut fi desenat în acest browser."
@@ -127,6 +128,7 @@
       foot: "The piece is reborn from its parameters, right here in your browser. Nothing is sent anywhere.",
       newer: "This piece was made with a newer Seva than this page, which cannot draw it yet.", newerApp: " It opens in the app.",
       invalidHead: "The link arrived cut short", invalid: "If you received it on WhatsApp, the message is long and only part of the link is shown. Tap \"Read more\" under the message first, then tap the link again.",
+      tooLong: "This piece has very many lines, and its link is too long for a WhatsApp message on iPhone, which shows only part of it. Pieces made with Seva from now on always fit.",
       arrived: "%d characters of the link's code arrived.",
       noneHead: "Gifted pieces open here", none: "Seva makes pictures from the gesture of your hand. Some you keep, some you give away.",
       failed: "The piece could not be drawn in this browser."
@@ -164,7 +166,9 @@
   if (!code) { words(T.noneHead, T.none); actions(false); return; }
   var piece = window.Seva ? Seva.decode(code) : null;
   if (!window.Seva || !piece) {
-    if (!window.Seva) words(T.title, T.failed); else words(T.invalidHead, T.invalid);
+    if (!window.Seva) words(T.title, T.failed);
+    // un link de peste 4000 de semne nu a fost tăiat de „Citește mai mult”: WhatsApp pe iPhone arată doar primele 4096 de semne dintr-un mesaj
+    else words(T.invalidHead, arrived.length >= 4000 ? T.tooLong : T.invalid);
     actions(!window.Seva, false, !!window.Seva);   // fără compozitor, butonul spre aplicație încă are rost; cu un cod stricat, nu
     // câte caractere au ajuns: ca omul să ne poată spune unde i-a tăiat telefonul linkul
     if (window.Seva) show("foot", T.arrived.replace("%d", String(arrived.length)));

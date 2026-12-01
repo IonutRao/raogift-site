@@ -2167,7 +2167,7 @@
 
   // ---- gestul ținut cu colțuri (Styles.distill5): se face o singură dată, pe telefonul celui care desenează
 
-  function keep5(raw) {
+  function keep5(raw, cap) {
     const total = len5(raw);
     if (raw.length < 3 || total < 12) return [raw[0], raw[raw.length - 1]];
     let n = Math.max(8, Math.min(420, Math.round(total / 6))), u = even5(raw, n + 1);
@@ -2204,10 +2204,10 @@
       const a = corners[k - 1], b = corners[k], chord = dist5(u[a], u[b]);
       let off = 0;
       for (let i = a + 1; i < b; i++) off = Math.max(off, Math.abs((u[b].x - u[a].x) * (u[a].y - u[i].y) - (u[a].x - u[i].x) * (u[b].y - u[a].y)) / (chord > 0 ? chord : 1));
-      const m = chord > 0 && off < Math.max(4, chord * 0.012) ? 1 : Math.max(2, Math.round(59 * (cost[b] - cost[a]) / cost[n]));
+      const m = chord > 0 && off < Math.max(4, chord * 0.012) ? 1 : Math.max(2, Math.round((cap - 1) * (cost[b] - cost[a]) / cost[n]));
       segs.push({ a, b, m }); sum += m;
     }
-    while (sum > 59) {
+    while (sum > cap - 1) {
       let big = segs[0];
       for (const g of segs) if (g.m > big.m) big = g;
       if (big.m <= 1) break;
@@ -2224,7 +2224,7 @@
       }
       out.push(u[g.b]);
     }
-    return out.length > 60 ? even5(out, 60) : out;
+    return out.length > cap ? even5(out, cap) : out;
   }
 
   /**
@@ -2232,11 +2232,31 @@
    * o atingere, un singur punct. Agitația și încetineala se socotesc ca până acum.
    */
   function distill5(raw, w, h, light, battery) {
-    const old = distill(raw, w, h, light, battery), strokes = [];
+    const old = distill(raw, w, h, light, battery);
+    // Linkul unui dar e tot mesajul, iar WhatsApp pe iPhone arată doar primele 4096 de semne dintr-un mesaj: un desen cu
+    // foarte multe linii ajungea tăiat (1 dec. 2026, 4069 de semne din cod). De aceea liniile au un buget de octeți:
+    // dacă desenul nu încape, toate liniile se țin cu mai puține puncte, până încape (Styles.distill).
+    let strokes = capture5(raw, w, h, CAPS5[0]);
+    for (const cap of CAPS5) {
+      if (strokeBytes(strokes) <= STROKE_BUDGET) break;
+      strokes = capture5(raw, w, h, cap);
+    }
+    // (peste 170 de linii nu încap nici cu câte două puncte: rămân primele care încap)
+    while (strokes.length > 1 && strokeBytes(strokes) > STROKE_BUDGET) strokes = strokes.slice(0, -1);
+    if (strokes.length === 0) return old;
+    return { strokes, nervous: old.nervous, slow: old.slow, light: old.light, battery: old.battery };
+  }
+
+  /** Câți octeți pot ocupa liniile în codul unui dar, ca linkul întreg să rămână sub 4000 de semne în cel mai rău caz (vezi Styles.STROKE_BUDGET). */
+  const STROKE_BUDGET = 1880;
+  const CAPS5 = [60, 52, 45, 39, 34, 29, 25, 21, 18, 15, 12, 10, 8, 6, 5, 4, 3, 2];
+
+  function capture5(raw, w, h, cap) {
+    const strokes = [];
     for (const st of raw) {
       if (st.points.length === 0) continue;
       const v = st.points.map((q) => ({ x: q.x / w * VW, y: q.y / h * VH }));
-      const k = v.length === 1 || len5(v) < 10 ? [v[0]] : keep5(v);
+      const k = v.length === 1 || len5(v) < 10 ? [v[0]] : keep5(v, cap);
       const line = [];
       for (const q of k) {
         const g = [grid(q.x / VW), grid(q.y / VH)], last = line[line.length - 1];
@@ -2244,8 +2264,24 @@
       }
       strokes.push(line);
     }
-    if (strokes.length === 0) return old;
-    return { strokes, nervous: old.nervous, slow: old.slow, light: old.light, battery: old.battery };
+    return strokes;
+  }
+
+  /** Câți octeți ocupă liniile (puncte pe grila codului) în codul unui dar: aceeași socoteală ca în encode. */
+  function strokeBytes(strokes) {
+    const zl = (v) => { let z = ((v << 1) ^ (v >> 31)) >>> 0, n = 1; while (z > 0x7F) { n++; z >>>= 7; } return n; };
+    let total = 1;
+    for (const s of strokes.slice(0, 255)) {
+      total += 1;
+      let px = 0, py = 0, dx = 0, dy = 0;
+      s.slice(0, 255).forEach((pt, i) => {
+        const x = pt[0], y = pt[1];
+        total += i === 0 ? 4 : i === 1 ? zl(x - px) + zl(y - py) : zl((x - px) - dx) + zl((y - py) - dy);
+        if (i >= 1) { dx = x - px; dy = y - py; }
+        px = x; py = y;
+      });
+    }
+    return total;
   }
 
 
@@ -3013,6 +3049,6 @@
     render, ink, Path, Recorder, Canvas2D, NullCanvas,
     renderEnvelope, decode, signature, paramsFromPiece, CODE_VERSION, GEN, SHEET,
     renderBack, stampFor, stampDate, renderEnvelopePal,
-    tierOf, renderBlank, distill, distill5, styleOf, read5, drawing5, STYLE_NAMES, todayStrokes, encode, envelopeKey, NOTE_MAX, features, linkCode, codeFromLink,
+    tierOf, renderBlank, distill, distill5, strokeBytes, STROKE_BUDGET, styleOf, read5, drawing5, STYLE_NAMES, todayStrokes, encode, envelopeKey, NOTE_MAX, features, linkCode, codeFromLink,
     ARMONIE, NEON, PASTEL, TUS, BRUT, REGISTERS, _internals: { f, F, hsv, luminance, contrast, mix, generate, wobble } };
 });
