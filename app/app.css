@@ -44,6 +44,14 @@ body[data-view="board"] #v-board, body[data-view="collection"] #v-collection, bo
 .hint { margin:0; padding: 0 12px 10px; color:var(--hint); font-size:14px; line-height:1.3;
         white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .hint.none { visibility:hidden; }
+/* „Răspunde cu un tablou”, sub un tablou primit */
+.reply { margin:0; padding:0 12px 10px; height:44px; }
+.answer { appearance:none; -webkit-appearance:none; font:inherit; font-size:15px; letter-spacing:.03em; line-height:1; height:34px; padding:0 18px; border-radius:17px;
+        background:transparent; color:var(--cream); border:1.2px solid var(--line); touch-action:manipulation; cursor:pointer; white-space:nowrap; }
+.answer:active { background:#2A2930; }
+.answer.off { visibility:hidden; }
+/* mesajul scurt nu acoperă butonul de răspuns */
+body[data-view="viewer"] #toast { bottom: calc(146px + env(safe-area-inset-bottom)); }
 .buttons { display:flex; justify-content:center; align-items:center; min-height:48px; }
 .btn {
   appearance:none; -webkit-appearance:none; font:inherit; font-size:17px; letter-spacing:.03em; line-height:1;

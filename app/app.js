@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "16";
+  var BUILD = "17";
   // limba: cea aleasă în Despre, altfel a telefonului
   var lang = (function () {
     var chosen = null;
@@ -139,7 +139,7 @@
       giftAskNow: "Tabloul pleacă într-un plic închis; cine îl primește îl deschide și, dacă are Seva, îl adaugă în colecția lui. La tine rămâne doar amintirea lui.\n\nÎn WhatsApp, așteaptă o clipă să apară plicul deasupra mesajului, apoi trimite.",
       giftNoteHint: "Un gând pentru cel care îl primește (opțional)", secretCheck: "Top secret", occasionBirthday: "La mulți ani", occasionChristmas: "Crăciun",
       givenEmpty: "Nu ai dăruit încă niciun tablou. Când o vei face, urma lui va rămâne aici.",
-      turnOver: "Întoarce", fromWho: "de la %s", topSecret: "TOP SECRET",
+      turnOver: "Întoarce", reply: "Răspunde cu un tablou", fromWho: "de la %s", topSecret: "TOP SECRET",
       stamp: ["", "LA MULȚI ANI", "CRĂCIUN FERICIT"], wish: ["", "La mulți ani!", "Crăciun fericit!"],
       giftBad: "Linkul nu conține un tablou valid.", giftNewer: "E făcut cu o Seva mai nouă decât pagina aceasta.",
       giftReceived: "Un tablou de la %s a intrat în colecția ta.", giftReceivedMine: "Un tablou de-al tău a intrat în colecția ta.",
@@ -270,7 +270,7 @@
       giftAskNow: "The piece travels in a sealed envelope; whoever receives it opens it and, if they have Seva, adds it to their collection. Only its memory stays with you.\n\nIn WhatsApp, wait a moment for the envelope to appear above the message, then send.",
       giftNoteHint: "A thought for whoever receives it (optional)", secretCheck: "Top secret", occasionBirthday: "Birthday", occasionChristmas: "Christmas",
       givenEmpty: "You have not given any piece yet. When you do, its trace will stay here.",
-      turnOver: "Turn over", fromWho: "from %s", topSecret: "TOP SECRET",
+      turnOver: "Turn over", reply: "Reply with a piece", fromWho: "from %s", topSecret: "TOP SECRET",
       stamp: ["", "HAPPY BIRTHDAY", "MERRY CHRISTMAS"], wish: ["", "Happy birthday!", "Merry Christmas!"],
       giftBad: "This link does not hold a valid piece.", giftNewer: "Made with a newer Seva than this page.",
       giftReceived: "A piece from %s has joined your collection.", giftReceivedMine: "A piece of yours has joined your collection.",
@@ -1497,7 +1497,8 @@
   // când e cazul, numărătoarea unui gând top secret și focul lui.
 
   var viewStage = $("view-stage"), vcard = $("vcard"), view = $("view"), viewBack = $("view-back-face"), viewAt = 0;
-  var viewFrom = $("view-from"), viewTurn = $("view-turn");
+  var viewFrom = $("view-from"), viewTurn = $("view-turn"), viewReply = $("view-reply");
+  viewReply.textContent = T.reply;
   $("view-back").textContent = T.back; $("view-delete").textContent = T.del; $("view-give").textContent = T.gift;
   viewTurn.textContent = T.turnOver;
   var sheetB = mk(S.w, S.h);       // coala spatelui
@@ -1572,6 +1573,7 @@
     if (!backBase && turned) setTurned(false, true);
     viewTurn.hidden = !backBase;
     viewFrom.textContent = p.from ? T.fromWho.replace("%s", p.from) : "";
+    viewReply.classList.toggle("off", !p.from);       // doar sub un tablou primit de la cineva
   }
   onShow.viewer = drawViewer;
 
@@ -1711,6 +1713,13 @@
   viewStage.addEventListener("pointercancel", function () { swipe = null; });
 
   $("view-back").addEventListener("click", function () { endSecret(); go("collection"); });
+  // Răspunde cu un tablou (ideea Alexandrei): de la un dar primit, direct la planșă. Cui pleacă răspunsul se alege, ca la orice dar, la Dăruiește.
+  viewReply.addEventListener("click", function () {
+    endSecret();
+    // dacă pe planșă a rămas la vedere un tablou deja păstrat, planșa se golește; unul încă nehotărât rămâne cum e
+    if (locked && !loose && !rv) done();
+    go("board");
+  });
   $("view-delete").addEventListener("click", function () {
     var p = shown[viewAt];
     if (!p) return;
