@@ -2096,7 +2096,7 @@
       let rad = 0;
       for (let q = 0; q < s.pts.length; q++) rad = Math.max(rad, dist5(s.pts[q], cen));
       const base = s.depth % 2 === 1 ? blend(fills[i % fills.length], deep, 0.6) : fills[i % fills.length], other = fills[(i + 1) % fills.length];
-      const wid = Math.max(14 * u, Math.min(44 * u, rad * 0.22)), want = Math.floor(rad * rad / (wid * 8 * u) + 0.5);
+      const wid = Math.max(14 * u, Math.min(44 * u, rad * 0.22)), want = Math.floor(rad * rad / (wid * 6.5 * u) + 0.5);
       let made = 0;
       for (let t = 0; t < 4000 && made < want; t++) {
         const x = cen.x + in5(r, -rad, rad), y = cen.y + in5(r, -rad, rad);

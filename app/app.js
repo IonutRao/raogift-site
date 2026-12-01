@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "14";
+  var BUILD = "15";
   // limba: cea aleasă în Despre, altfel a telefonului
   var lang = (function () {
     var chosen = null;
@@ -61,8 +61,10 @@
       aboutStep3: "Îl păstrezi în colecție sau îl dăruiești printr-un link.",
       aboutGestureTitle: "Gestul",
       aboutGestureShort: "Gestul nu e copiat: din direcția, întinderea și temperamentul lui crește tabloul. Același gest poate da și alt tablou.",
+      aboutGestureShort5: "Din direcția, întinderea și temperamentul gestului crește tabloul. Când desenezi ceva anume, Seva îți poate păstra desenul și picta în jurul lui. Același gest poate da și alt tablou.",
       aboutWhat: "O carte poștală vie. Desenezi cu degetul una sau mai multe forme, iar din ele se naște un tablou unic. Nicio imagine nu se repetă, pentru că niciun gest și niciun moment nu se repetă.",
       aboutGesture: "Gestul tău nu se desenează așa cum l-ai făcut: e redus la direcție, întindere și temperament, și din el crește o compoziție într-una din șase familii: ramuri, bule, panglici, constelație, mozaic sau cuburi, uneori două împreună. Cât de mult și unde desenezi hotărăște mărimea, locul și bogăția ei. Culorile le alege telefonul, de oriunde din cercul culorilor: de cele mai multe ori în armonie, uneori în pastel, în neon, într-o singură cerneală sau, rar, urâte cu intenție. Tabloul e semnat cu numele tău și cu momentul în care l-ai făcut.",
+      aboutGesture5: "De cele mai multe ori gestul tău nu se desenează așa cum l-ai făcut: e redus la direcție, întindere și temperament, și din el crește o compoziție într-una din șase familii: ramuri, bule, panglici, constelație, mozaic sau cuburi, uneori două împreună. Când desenezi ceva anume (o inimă, o floare, o casă), Seva poate păstra desenul: linia rămâne a ta, formele închise primesc culoare, iar tabloul crește pe lângă, ca desen păstrat, acuarelă sau ulei. Felul îl alege Seva, după gest. Cât de mult și unde desenezi hotărăște mărimea, locul și bogăția tabloului. Culorile le alege telefonul, de oriunde din cercul culorilor: de cele mai multe ori în armonie, uneori în pastel, în neon, într-o singură cerneală sau, rar, urâte cu intenție. Tabloul e semnat cu numele tău și cu momentul în care l-ai făcut.",
       aboutGiftTitle: "Daruri",
       aboutGiftB1: "Tabloul pleacă într-un plic închis, printr-un link.",
       aboutGiftB2: "Pe spate poți scrie un gând, o singură dată.",
@@ -88,6 +90,7 @@
       tasteYoung: "Încă nu se vede nimic: {1} tablouri păstrate. După cinci începe să conteze.",
       tasteEven: "Din {1} tablouri păstrate, preferințele tale sunt încă echilibrate: îți plac de toate.",
       tasteLikes: "Din {1} tablouri păstrate, se vede că îți plac: {2}.",
+      style: ["desenul păstrat", "acuarela", "uleiul"],
       tasteDark: "paletele întunecate",
       tasteLight: "paletele luminoase",
       tasteWarm: "culorile calde",
@@ -186,8 +189,10 @@
       aboutStep3: "You keep it in your collection or give it away through a link.",
       aboutGestureTitle: "The gesture",
       aboutGestureShort: "The gesture is not copied: the piece grows from its direction, reach and temperament. The same gesture can give another piece.",
+      aboutGestureShort5: "The piece grows from the direction, reach and temperament of the gesture. When you draw something in particular, Seva may keep your drawing and paint around it. The same gesture can give another piece.",
       aboutWhat: "A living postcard. You draw one or more shapes with your finger, and a unique piece grows from them. No image ever repeats, because no gesture and no moment ever repeats.",
       aboutGesture: "Your gesture is not drawn as you made it: it is reduced to direction, span and temperament, and from it a composition grows in one of six families: branches, bubbles, ribbons, constellation, mosaic or cubes, sometimes two together. How much and where you draw decides its size, place and richness. The phone picks the colors, from anywhere on the color wheel: most often in harmony, sometimes in pastel, in neon, in a single ink or, rarely, ugly on purpose. The piece is signed with your name and the moment you made it.",
+      aboutGesture5: "Most of the time your gesture is not drawn as you made it: it is reduced to direction, span and temperament, and from it a composition grows in one of six families: branches, bubbles, ribbons, constellation, mosaic or cubes, sometimes two together. When you draw something in particular (a heart, a flower, a house), Seva may keep the drawing: the line stays yours, closed shapes get color, and the piece grows around it, as a kept drawing, a watercolor or an oil. Seva picks the kind, from the gesture. How much and where you draw decides the size, place and richness of the piece. The phone picks the colors, from anywhere on the color wheel: most often in harmony, sometimes in pastel, in neon, in a single ink or, rarely, ugly on purpose. The piece is signed with your name and the moment you made it.",
       aboutGiftTitle: "Gifts",
       aboutGiftB1: "The piece leaves in a sealed envelope, through a link.",
       aboutGiftB2: "You can write a thought on the back, once.",
@@ -213,6 +218,7 @@
       tasteYoung: "Nothing to see yet: {1} pieces kept. It starts to matter after five.",
       tasteEven: "From {1} pieces kept, what you like is still even: a bit of everything.",
       tasteLikes: "From {1} pieces kept, it shows that you like: {2}.",
+      style: ["kept drawings", "watercolor", "oil"],
       tasteDark: "dark palettes",
       tasteLight: "light palettes",
       tasteWarm: "warm colors",
@@ -440,9 +446,9 @@
     var f = Math.fround;
     var RATE = f(0.15), EXPLORE = f(0.3), WARMUP = 5;
     var NOVICE = 10;      // primele tablouri ale unui om nou nu vin din registrul brut
-    var FAMILIES = 5, DARK = 5, WARM = 6, PAIR = 7, CUBES = 9, REGISTER = 10, SIZE = REGISTER + Seva.REGISTERS;
+    var FAMILIES = 5, DARK = 5, WARM = 6, PAIR = 7, CUBES = 9, REGISTER = 10, STYLE = REGISTER + Seva.REGISTERS, SIZE = STYLE + 3;      // 15..17: felul tabloului care păstrează desenul (generația 5)
     var SHARE = [0.52, 0.15, 0.15, 0.12, 0.06];     // Palettes.REGISTER_SHARE: cât apare fiecare registru de la sine
-    function neutral(i) { return i < FAMILIES || i === CUBES ? f(1 / 6) : i >= REGISTER ? f(SHARE[i - REGISTER]) : 0.5; }
+    function neutral(i) { return i < FAMILIES || i === CUBES ? f(1 / 6) : i >= STYLE ? f(0.1) : i >= REGISTER ? f(SHARE[i - REGISTER]) : 0.5; }
     function int(k) { return parseInt(Store.get("seva." + k) || "0", 10) || 0; }
     function load() {
       var out = [], i;
@@ -459,7 +465,8 @@
     /** Cât de departe e un tablou de preferințe; mai mic e mai aproape. */
     function distance(t, fe) { var d = 0; for (var i = 0; i < SIZE; i++) d = f(d + Math.abs(f(fe[i] - t[i]))); return d; }
     /** Trăsăturile hârtiei goale a unei semințe: gestul încă nu există, lumina și bateria nu se știu aici. */
-    function ofSeed(seed) { return Seva.features(Seva.paramsFromCase({ strokes: [], nervous: 0, slow: 0, light: 255, battery: 255, seed: seed, gen: MAKE_GEN })); }
+    /** De la generația 5, la „Alt tablou” gestul e în față (g): felul tabloului ține și de el, deci gustul poate înclina și spre felul preferat. */
+    function ofSeed(seed, g) { return Seva.features(Seva.paramsFromCase({ strokes: g ? g.strokes : [], nervous: g ? g.nervous : 0, slow: g ? g.slow : 0, light: 255, battery: 255, seed: seed, gen: MAKE_GEN })); }
     return {
       WARMUP: WARMUP,
       load: load, count: count,
@@ -474,7 +481,7 @@
        * Alege sămânța unui tablou nou: dintre câteva candidate, cea mai apropiată de preferințe, cu explorare.
        * Până se adună câteva tablouri păstrate, preferințele sunt neutre și sămânța e cea a momentului.
        */
-      chooseSeed: function (now) {
+      chooseSeed: function (now, g) {
         var composedN = int("composed_n");
         Store.set("seva.composed_n", String(composedN + 1));
         var novice = composedN < NOVICE, brut = REGISTER + Seva.BRUT, i;
@@ -483,12 +490,12 @@
         if (n < WARMUP || rnd.nextFloat() < EXPLORE) {
           // fără preferințe: sămânța momentului; pentru un om nou, prima care nu e din registrul brut
           if (!novice) return now;
-          for (i = 0; i < 8; i++) if (ofSeed(candidate(i))[brut] < 0.5) return candidate(i);
+          for (i = 0; i < 8; i++) if (ofSeed(candidate(i), g)[brut] < 0.5) return candidate(i);
           return now;
         }
         var t = load(), best = now, bestD = Infinity;
         for (i = 0; i < 8; i++) {
-          var fe = ofSeed(candidate(i));
+          var fe = ofSeed(candidate(i), g);
           if (novice && fe[brut] > 0.5) continue;
           var d = distance(t, fe);
           if (d < bestD) { bestD = d; best = candidate(i); }
@@ -504,6 +511,10 @@
         var fam = 0, famIdx = [0, 1, 2, 3, 4, CUBES];
         famIdx.forEach(function (k) { if (t[k] > t[fam]) fam = k; });
         if (t[fam] > f(0.30)) parts.push(T.fam[fam === CUBES ? 5 : fam]);
+        // felul tablourilor care păstrează desenul, dacă unul a crescut vizibil
+        var sty = 0;
+        for (i = 1; i < 3; i++) if (t[STYLE + i] > t[STYLE + sty]) sty = i;
+        if (t[STYLE + sty] > f(0.30)) parts.push(T.style[sty]);
         // registrul: cel care a crescut cel mai mult peste cât apare de la sine
         var reg = 0, over = function (k) { return f(t[REGISTER + k] - f(SHARE[k])); };
         for (i = 1; i < Seva.REGISTERS; i++) if (over(i) > over(reg)) reg = i;
@@ -744,11 +755,11 @@
   var queued = false;
 
   /** Sămânța momentului, înclinată de preferințe, cu treapta pe care o poartă (ascunsă până la Păstrează). */
-  function newSeed() {
+  function newSeed(g) {
     var s = BigInt(Date.now());
     if (typeof lastStamp !== "undefined" && s <= lastStamp) s = lastStamp + 1n;
     lastStamp = s;
-    return Rarity.pick(Taste.chooseSeed(s));
+    return Rarity.pick(Taste.chooseSeed(s, g || null));
   }
 
   function css(color, alpha) {
@@ -918,9 +929,12 @@
     repaint();
   }
 
+  /** Gestul de pe planșă, cum se ține minte: de la generația 5 cu colțuri cu tot, ca tabloul să poată păstra desenul. */
+  function gestureNow() { return MAKE_GEN >= 5 ? Seva.distill5(strokes, card.w, card.h, -1, -1) : Seva.distill(strokes, card.w, card.h, -1, -1); }
+
   function compose() {
     if (strokes.length === 0 || locked) return;
-    var g = Seva.distill(strokes, card.w, card.h, -1, -1);
+    var g = gestureNow();
     var now = Date.now(), author = Store.author() || "";
     piece = { id: idFor(seed, now, author), seed: seed, createdAt: now, author: author, aid: Store.authorId(), gen: MAKE_GEN,
       strokes: g.strokes, nervous: g.nervous, slow: g.slow, light: g.light, battery: g.battery };
@@ -937,7 +951,7 @@
   });
   btn.another.addEventListener("click", function () {   // Alt tablou din același gest: se schimbă doar sămânța
     if (strokes.length === 0 || locked) return;
-    seed = newSeed();
+    seed = newSeed(MAKE_GEN >= 5 ? gestureNow() : null);
     compose();
   });
   btn.again.addEventListener("click", startNew);
@@ -2057,8 +2071,8 @@
     // 2. gestul
     c = carton();
     c.appendChild(head(T.aboutGestureTitle, emblem("gesture", "#6FB8AC"), null));
-    c.appendChild(el("p", null, T.aboutGestureShort));
-    more(c, T.aboutWhat + "\n\n" + T.aboutGesture);
+    c.appendChild(el("p", null, MAKE_GEN >= 5 ? T.aboutGestureShort5 : T.aboutGestureShort));
+    more(c, T.aboutWhat + "\n\n" + (MAKE_GEN >= 5 ? T.aboutGesture5 : T.aboutGesture));
     aboutBox.appendChild(c);
 
     // 3. darurile
