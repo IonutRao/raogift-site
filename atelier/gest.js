@@ -83,11 +83,12 @@
    * strokes: [{points:[{x,y}]}] în punctele planșei (cw x ch). Întoarce formele pentru stiluri și câte puncte a ținut.
    */
   function read(strokes, cw, ch, W, H) {
-    var lines = [], kept = 0;
+    var lines = [], kept = 0, corners = 0;
     strokes.forEach(function (s) {
       var raw = s.points.map(function (q) { return { x: q.x / cw * W, y: q.y / ch * H }; });
       if (raw.length === 1 || length(raw) < 10) { lines.push({ dot: raw[0] }); kept += 1; return; }
       var k = keep(raw, W, H); kept += k.length; lines.push({ pts: curve(k) });
+      for (var i = 1; i < k.length - 1; i++) if (Math.abs(turn(k[i - 1], k[i], k[i + 1])) > SHARP) corners++;
     });
     var all = []; lines.forEach(function (l) { if (l.dot) all.push(l.dot); else l.pts.forEach(function (q) { all.push(q); }); });
     var whole = box(all), join = Math.max(34, Math.min(90, whole.d * 0.09)), shapes = [], open = [];
@@ -126,7 +127,7 @@
       s.depth = shapes.filter(function (o) { return o !== s && o.closed && !o.dot && box(o.pts).d > box(s.pts).d * 1.15 && within(o.pts, cx, cy); }).length; });
     // formele mari întâi, ca cele mici să rămână deasupra
     shapes.sort(function (a, b) { return (b.closed ? box(b.pts).d : 0) - (a.closed ? box(a.pts).d : 0); });
-    return { shapes: shapes, kept: kept, closed: shapes.filter(function (s) { return s.closed && !s.dot; }).length, open: shapes.filter(function (s) { return !s.closed; }).length, dots: shapes.filter(function (s) { return s.dot; }).length };
+    return { shapes: shapes, kept: kept, corners: corners, strokes: strokes.length, closed: shapes.filter(function (s) { return s.closed && !s.dot; }).length, open: shapes.filter(function (s) { return !s.closed; }).length, dots: shapes.filter(function (s) { return s.dot; }).length };
   }
 
   root.SevaGest = { read: read, keep: keep, curve: curve, MAX: MAX };
