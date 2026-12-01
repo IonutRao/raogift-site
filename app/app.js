@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "15";
+  var BUILD = "16";
   // limba: cea aleasă în Despre, altfel a telefonului
   var lang = (function () {
     var chosen = null;
@@ -79,6 +79,9 @@
       aboutOdds: "{1} din 100",
       aboutLuck: "Șanse la un tablou rar rămase azi: {1} din {2}.",
       aboutStatusFree: "Azi mai poți păstra {1} și dărui pe loc {2}.",
+      aboutStatusFriend: "Ești prieten al casei: păstrezi și dăruiești oricâte tablouri vrei.",
+      codeHint: "Ai un cod de prieten?", codePlace: "Codul", codeApply: "Deblochează", codeOk: "Bun venit printre prieteni! Păstrezi și dăruiești oricâte tablouri vrei.",
+      codeBad: "Codul nu e bun.", codeAlready: "Ești deja prieten al casei.",
       aboutRuleTitle: "Regula păstrării",
       aboutMore: "Mai mult",
       aboutLess: "Mai puțin",
@@ -207,6 +210,9 @@
       aboutOdds: "{1} in 100",
       aboutLuck: "Chances at a rare piece left today: {1} of {2}.",
       aboutStatusFree: "Today you can still keep {1} and give {2} on the spot.",
+      aboutStatusFriend: "You are a friend of the house: keep and give as many pieces as you like.",
+      codeHint: "Have a friend code?", codePlace: "The code", codeApply: "Unlock", codeOk: "Welcome among friends! Keep and give as many pieces as you like.",
+      codeBad: "That code is not right.", codeAlready: "You are already a friend of the house.",
       aboutRuleTitle: "The keeping rule",
       aboutMore: "More",
       aboutLess: "Less",
@@ -283,10 +289,9 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var BG = "#141318";
-  // Generația cu care se nasc tablourile făcute aici. Pagina înțelege deja generația 5 (desen păstrat, acuarelă, ulei), dar
-  // face tablouri din generația 4 până când aplicația de Android care o înțelege (1.4) e publicată: altfel darurile de aici
-  // nu s-ar deschide pe telefoanele cu Android neactualizat.
-  var MAKE_GEN = 4;
+  // Generația cu care se nasc tablourile făcute aici: 5 (desen păstrat, acuarelă, ulei), de la 1 dec. 2026, când Android 1.4
+  // (prima care o înțelege) a fost trimisă în Google Play. Un dar de aici, ajuns pe un Android mai vechi, cere actualizarea aplicației.
+  var MAKE_GEN = Seva.GEN;
   var S = Seva.SHEET;
   var mk = function (w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
   var sheet = mk(S.w, S.h);    // coala pe care se compune orice tablou, mereu la aceeași mărime
@@ -538,17 +543,32 @@
     function today() { var d = new Date(), two = function (x) { return String(x).padStart(2, "0"); }; return "" + d.getFullYear() + two(d.getMonth() + 1) + two(d.getDate()); }
     function count(what) { return Store.get("seva." + what + "_day") === today() ? (parseInt(Store.get("seva." + what + "_count") || "0", 10) || 0) : 0; }
     function put(what, n) { Store.set("seva." + what + "_day", today()); Store.set("seva." + what + "_count", String(n)); }
+    // Codul de prieten (Plan.kt): dat de mână, ridică limita zilei. Se ține doar amprenta lui (SHA-256), niciodată codul.
+    var FRIEND_HASH = "80d4f92371f0c24be2388ec2d928c94ac6640185a63fb752268fde9f62676d0f";
+    function friend() { return Store.get("seva.friend") === "1"; }
+    /** Încearcă un cod; dacă e cel bun, rămâne deblocat cât ține memoria browserului. Întoarce o promisiune cu da sau nu. */
+    function tryFriendCode(code) {
+      var text = String(code || "").trim().toLowerCase().replace(/\s+/g, " ");
+      if (!text || !window.crypto || !window.crypto.subtle || !window.TextEncoder) return Promise.resolve(false);
+      return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+        var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join("");
+        if (hex !== FRIEND_HASH) return false;
+        Store.set("seva.friend", "1");
+        return true;
+      }, function () { return false; });
+    }
     return {
+      friend: friend, tryFriendCode: tryFriendCode,
       FREE_PER_DAY: FREE_PER_DAY, FREE_GIFTS_PER_DAY: FREE_GIFTS_PER_DAY,
       keptToday: function () { return count("kept"); },
       leftToday: function () { return Math.max(0, FREE_PER_DAY - count("kept")); },
-      canKeep: function () { return FREE_PER_DAY - count("kept") > 0; },
+      canKeep: function () { return friend() || FREE_PER_DAY - count("kept") > 0; },
       recordKeep: function () { put("kept", count("kept") + 1); },
       /** Un tablou păstrat și apoi dăruit pe loc își dă locul înapoi: nu a rămas în colecție. */
       refundKeep: function () { var n = count("kept"); if (n > 0) put("kept", n - 1); },
       giftedToday: function () { return count("gifted"); },
       giftsLeftToday: function () { return Math.max(0, FREE_GIFTS_PER_DAY - count("gifted")); },
-      canGiftNow: function () { return FREE_GIFTS_PER_DAY - count("gifted") > 0; },
+      canGiftNow: function () { return friend() || FREE_GIFTS_PER_DAY - count("gifted") > 0; },
       recordGift: function () { put("gifted", count("gifted") + 1); }
     };
   })();
@@ -982,7 +1002,7 @@
     if (!p || !locked || rv) return;
     if (!loose) {
       // tabloul e de la Păstrează în colecție; omul află câte mai poate păstra azi
-      if (stillKept(p)) toast(T.leftToday.replace("%d", Plan.leftToday()));
+      if (stillKept(p) && !Plan.friend()) toast(T.leftToday.replace("%d", Plan.leftToday()));
       done();
     } else if (Plan.canKeep()) {
       // între timp s-a făcut loc (o zi nouă)
@@ -1001,7 +1021,7 @@
     giveAway(p, true, function () {
       // darul de pe planșă nu ocupă un loc din colecția zilei, cât timp mai sunt daruri pe azi
       if (!wasLoose && Plan.canGiftNow()) { Plan.refundKeep(); Plan.recordGift(); }
-      toast(T.giftedLeft.replace("%d", Plan.giftsLeftToday()));
+      if (!Plan.friend()) toast(T.giftedLeft.replace("%d", Plan.giftsLeftToday()));
       forget(p.id); done();
     });
   });
@@ -2032,10 +2052,17 @@
     var name = (Store.author() || "").trim();
     aboutSign.textContent = name === "" ? T.signNone : fmt(T.signNow, name);
   }
+  function askCode() {
+    if (Plan.friend()) { toast(T.codeAlready); return; }
+    ask({ title: T.codeHint, input: T.codePlace, ok: T.codeApply, cancel: T.cancel }).then(function (v) {
+      if (v === null || v === true) return;
+      Plan.tryFriendCode(v).then(function (ok) { toast(ok ? T.codeOk : T.codeBad); if (ok) paintAbout(); });
+    });
+  }
   /** Ce se schimbă de la o deschidere la alta: câte mai poți păstra azi, semnătura, preferințele. */
   function paintAbout() {
     if (!aboutStatus) return;
-    aboutStatus.textContent = fmt(T.aboutStatusFree, Plan.leftToday(), Plan.giftsLeftToday()) + "\n" + fmt(T.aboutLuck, Rarity.ticketsLeft(), Rarity.TICKETS);
+    aboutStatus.textContent = (Plan.friend() ? T.aboutStatusFriend : fmt(T.aboutStatusFree, Plan.leftToday(), Plan.giftsLeftToday())) + "\n" + fmt(T.aboutLuck, Rarity.ticketsLeft(), Rarity.TICKETS);
     paintSign();
     aboutTaste.textContent = Taste.describe();
     var at = stamp("export_at");
@@ -2162,7 +2189,11 @@
     aboutBox.appendChild(el("p", "group", T.aboutTrust));
     c = carton("quiet");
     c.appendChild(el("h3", "small", T.aboutPrivacyTitle));
-    c.appendChild(el("p", null, T.aboutPrivacy));
+    // Codul de prieten se cere doar celui care știe unde să atingă: ultimul cuvânt al acestui text, care arată ca orice alt cuvânt (ca în AboutActivity.kt).
+    var whole = T.aboutPrivacy.replace(/\s+$/, ""), cut = whole.lastIndexOf(" ") + 1, priv = el("p", null, whole.slice(0, cut)), spot = el("span", null, whole.slice(cut));
+    spot.addEventListener("click", askCode);
+    priv.appendChild(spot);
+    c.appendChild(priv);
     aboutBox.appendChild(c);
     var policy = el("a", "link", T.aboutPolicyLink);
     policy.href = "https://sevarao.com/politica.html"; policy.target = "_blank"; policy.rel = "noopener";
