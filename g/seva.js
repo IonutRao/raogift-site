@@ -2138,9 +2138,9 @@
     for (let i = 0; i < 12; i++) {
       const inset = (i * 11 - 30) * u;
       stroke.color = a5(rgb(10, 6, 2), 0.045 - i * 0.003); stroke.width = 70 * u;
-      cv.drawRect(area.left + inset, area.top + inset, area.right - inset, area.bottom - inset, stroke);
+      cv.drawRect(full.left + inset, full.top + inset, full.right - inset, full.bottom - inset, stroke);
     }
-    // o baghetă aurită la marginea pânzei
+    // o baghetă aurită la marginea pânzei (în aplicație lipsește pe fundalul telefonului, unde tabloul nu are ramă)
     stroke.color = rgb(0x8C, 0x6A, 0x2C); stroke.width = 7 * u;
     cv.drawRect(area.left + 3.5 * u, area.top + 3.5 * u, area.right - 3.5 * u, area.bottom - 3.5 * u, stroke);
     stroke.color = a5(rgb(0xE8, 0xCF, 0x8E), 0.85); stroke.width = 1.6 * u;
