@@ -7,10 +7,16 @@
   var mk = function (w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
   var sheet = mk(S.w, S.h);
   var last = 0n, lastW = 0, lastH = 0;
-  var card = { w: 0, h: 0 }, strokes = [], current = null, pointer = null, composed = false, style = "auto", chosen = "today", seed = newSeed(), gesture = null, ink = "#333";
+  var card = { w: 0, h: 0 }, strokes = [], current = null, pointer = null, composed = false, style = "auto", chosen = "today", reading = null, seed = newSeed(), gesture = null, ink = "#333";
 
   function newSeed() { var s = BigInt(Date.now()); if (typeof last !== "undefined" && s <= last) s = last + 1n; last = s; return s; }
-  function params(st) { return Seva.paramsFromCase({ strokes: st ? st.strokes : [], nervous: st ? st.nervous : 0, slow: st ? st.slow : 0, light: 255, battery: 255, seed: seed, gen: Seva.GEN, reveal: false }); }
+  var STYLES = { today: 0, faithful: 1, watercolor: 2, oil: 3 }, KEYS = ["today", "faithful", "watercolor", "oil"];
+  /** Parametrii tabloului: gestul ținut ca în generația 5; felul e lăsat Sevei sau, pentru comparat, ales din pastile. */
+  function params(g, forced) {
+    return Seva.paramsFromCase({ strokes: g ? g.strokes : [], nervous: g ? g.nervous : 0, slow: g ? g.slow : 0, light: 255, battery: 255, seed: seed, gen: Seva.GEN,
+      signature: g ? "atelier · probă" : null, reveal: !!g, tierLabel: g ? ["", "Piesă rară", "Piesă de colecție", "Seva de aur"][Seva.tierOf(seed)] : null,
+      forceStyle: forced === undefined ? null : forced });
+  }
   function fresh() { sheet.width = S.w; return new Seva.Canvas2D(sheet.getContext("2d"), S.w, S.h, mk); }
   function css(color, a) { return "rgba(" + ((color >>> 16) & 255) + "," + ((color >>> 8) & 255) + "," + (color & 255) + "," + a + ")"; }
 
@@ -25,36 +31,11 @@
     paint();
   }
 
-  /**
-   * Cum alege Seva felul, singură: după cât de mult seamănă gestul cu un desen. Forme închise, multe linii, puncte puse lângă altceva
-   * și colțuri spun că omul a desenat ceva anume, deci desenul merită păstrat; o linie liberă rămâne la tablourile de azi.
-   * Gestul dă doar șansele; sămânța hotărăște, deci „Alt tablou” poate aduce alt fel pe același desen. Preferințele omului vin mai târziu.
-   */
-  function drawing(g) {
-    var d = 0;
-    if (g.closed >= 1) d += 0.6 + Math.min(0.3, (g.closed - 1) * 0.15);
-    if (g.strokes >= 5) d += 0.35; else if (g.strokes >= 3) d += 0.2;
-    if (g.dots >= 1 && g.strokes > g.dots) d += 0.15;
-    if (g.corners >= 2) d += 0.15;
-    return Math.min(1, d);
-  }
-  function chances(g) { var d = drawing(g), today = 0.8 - 0.7 * d, rest = 1 - today; return { today: today, faithful: rest * 0.44, watercolor: rest * 0.28, oil: rest * 0.28 }; }
-  function choose(g, sd) {
-    var a = (Number(sd % 4294967296n) ^ 0x5EFA5EFA) >>> 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    var roll = ((t ^ t >>> 14) >>> 0) / 4294967296, c = chances(g), acc = 0, pick = "oil";
-    ["today", "faithful", "watercolor", "oil"].some(function (k) { acc += c[k]; if (roll < acc) { pick = k; return true; } return false; });
-    return pick;
-  }
-
-  /** Tabloul, în felul ales, pe coala mare. */
+  /** Tabloul, în felul ales, pe coala mare: de acum îl desenează chiar codul comun (g/seva.js), cel din pagina de dar și din aplicații. */
   function render() {
-    var pal = Seva.plan(S.w, S.h, params(null)).pal;
-    if (!composed) { ink = css(Seva.renderBlank(fresh(), S.w, S.h, S.dp, params(null)), 0.8); return; }      // cerneala planșei, ca în aplicație
-    chosen = style === "auto" ? choose(gesture, seed) : style;
-    if (chosen === "today") { Seva.render(fresh(), S.w, S.h, S.dp, params(Seva.distill(strokes, card.w, card.h, -1, -1))); return; }
-    sheet.width = S.w;
-    var c = sheet.getContext("2d"), n = Number(seed % 4294967296n);
-    SevaNou[chosen](c, gesture.shapes, pal, n);
+    if (!composed) { ink = css(Seva.renderBlank(fresh(), S.w, S.h, S.dp, params(null)), 0.8); return; }
+    chosen = KEYS[Seva.styleOf(params(gesture))];
+    Seva.render(fresh(), S.w, S.h, S.dp, params(gesture, style === "auto" ? undefined : STYLES[style]));
   }
 
   function paint() {
@@ -81,7 +62,7 @@
     styles.style.visibility = composed ? "visible" : "hidden";      // rândul își ține locul, ca planșa să nu sară
     Array.prototype.forEach.call(styles.querySelectorAll(".chip"), function (b) { b.classList.toggle("on", b.dataset.style === style); });
     if (!composed) hint.textContent = n === 0 ? "Desenează cu degetul, apoi apasă Compune." : "Mai adaugă linii sau apasă Compune.";
-    else { var g = gesture, parts = [];
+    else { var g = reading, parts = [];
       if (g.closed) parts.push(words(g.closed, "formă închisă", "forme închise")); if (g.open) parts.push(words(g.open, "linie", "linii")); if (g.dots) parts.push(words(g.dots, "punct", "puncte"));
       hint.textContent = "Seva a văzut: " + parts.join(", ") + "." + (style === "auto" ? "\nA ales: " + NAMES[chosen] + "." : "\n\u00a0"); }
   }
@@ -112,7 +93,8 @@
 
   btn.compose.addEventListener("click", function () {
     if (!strokes.length) return;
-    gesture = SevaGest.read(strokes, card.w, card.h, S.w, S.h);
+    gesture = Seva.distill5(strokes, card.w, card.h, -1, -1);
+    reading = Seva.read5(params(gesture).strokes);
     composed = true; state(); refresh();
   });
   btn.clear.addEventListener("click", function () { strokes = []; current = null; state(); invalidate(); });
@@ -125,7 +107,9 @@
   document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
   // pentru probele de aici, din atelier
   window.SevaAtelier = { draw: function (list) { strokes = list.map(function (p) { return { points: p.map(function (q) { return { x: q[0] * card.w, y: q[1] * card.h }; }), times: p.map(function (q, i) { return i * 16; }) }; }); state(); invalidate(); },
-    seed: function (s) { seed = BigInt(s); refresh(); }, style: function (s) { style = s; state(); refresh(); }, gesture: function () { return gesture; }, chosen: function () { return chosen; }, chances: function () { return chances(gesture); }, choose: function (s) { return choose(gesture, BigInt(s)); } };
+    seed: function (s) { seed = BigInt(s); refresh(); }, style: function (s) { style = s; state(); refresh(); }, gesture: function () { return gesture; }, reading: function () { return reading; },
+    chosen: function () { return chosen; }, choose: function (s) { var keep = seed; seed = BigInt(s); var k = KEYS[Seva.styleOf(params(gesture))]; seed = keep; return k; },
+    code: function () { return JSON.stringify(gesture.strokes); } };
 
   state(); render(); place();
 })();

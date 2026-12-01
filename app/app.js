@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "13";
+  var BUILD = "14";
   // limba: cea aleasă în Despre, altfel a telefonului
   var lang = (function () {
     var chosen = null;
@@ -277,6 +277,10 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var BG = "#141318";
+  // Generația cu care se nasc tablourile făcute aici. Pagina înțelege deja generația 5 (desen păstrat, acuarelă, ulei), dar
+  // face tablouri din generația 4 până când aplicația de Android care o înțelege (1.4) e publicată: altfel darurile de aici
+  // nu s-ar deschide pe telefoanele cu Android neactualizat.
+  var MAKE_GEN = 4;
   var S = Seva.SHEET;
   var mk = function (w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
   var sheet = mk(S.w, S.h);    // coala pe care se compune orice tablou, mereu la aceeași mărime
@@ -455,7 +459,7 @@
     /** Cât de departe e un tablou de preferințe; mai mic e mai aproape. */
     function distance(t, fe) { var d = 0; for (var i = 0; i < SIZE; i++) d = f(d + Math.abs(f(fe[i] - t[i]))); return d; }
     /** Trăsăturile hârtiei goale a unei semințe: gestul încă nu există, lumina și bateria nu se știu aici. */
-    function ofSeed(seed) { return Seva.features(Seva.paramsFromCase({ strokes: [], nervous: 0, slow: 0, light: 255, battery: 255, seed: seed, gen: Seva.GEN })); }
+    function ofSeed(seed) { return Seva.features(Seva.paramsFromCase({ strokes: [], nervous: 0, slow: 0, light: 255, battery: 255, seed: seed, gen: MAKE_GEN })); }
     return {
       WARMUP: WARMUP,
       load: load, count: count,
@@ -770,7 +774,7 @@
 
   /** Hârtia goală a seminței curente, cu rama ei. */
   function blank() {
-    var p = Seva.paramsFromCase({ strokes: [], nervous: 0, slow: 0, light: 255, battery: 255, seed: seed, gen: Seva.GEN, reveal: false });
+    var p = Seva.paramsFromCase({ strokes: [], nervous: 0, slow: 0, light: 255, battery: 255, seed: seed, gen: MAKE_GEN, reveal: false });
     ink = Seva.renderBlank(freshSheet(), S.w, S.h, S.dp, p);
     sheetInto(paper);
   }
@@ -918,7 +922,7 @@
     if (strokes.length === 0 || locked) return;
     var g = Seva.distill(strokes, card.w, card.h, -1, -1);
     var now = Date.now(), author = Store.author() || "";
-    piece = { id: idFor(seed, now, author), seed: seed, createdAt: now, author: author, aid: Store.authorId(), gen: Seva.GEN,
+    piece = { id: idFor(seed, now, author), seed: seed, createdAt: now, author: author, aid: Store.authorId(), gen: MAKE_GEN,
       strokes: g.strokes, nervous: g.nervous, slow: g.slow, light: g.light, battery: g.battery };
     composed = true;
     state();
@@ -2441,7 +2445,7 @@
   // pentru probele din afara telefonului
   window.SevaApp = {
     chooseSeed: function (now) { return String(Taste.chooseSeed(BigInt(now))); },
-    featuresOf: function (seed) { return Seva.features(Seva.paramsFromCase({ strokes: [], nervous: 0, slow: 0, light: 255, battery: 255, seed: seed, gen: Seva.GEN })); },
+    featuresOf: function (seed) { return Seva.features(Seva.paramsFromCase({ strokes: [], nervous: 0, slow: 0, light: 255, battery: 255, seed: seed, gen: MAKE_GEN })); },
     state: function () {
       return { view: document.body.getAttribute("data-view"), strokes: strokes.length, composed: composed, locked: locked, piece: piece,
         card: card, seed: String(seed), author: Store.author(), kept: Store.list().length, given: Store.given().length, thumbs: Object.keys(thumbs).length,

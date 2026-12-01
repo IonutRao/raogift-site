@@ -455,6 +455,7 @@
       light: o.light === 255 ? -1 : f(o.light / 254), battery: o.battery === 255 ? -1 : f(o.battery / 254),
       seed: BigInt(o.seed), gen: o.gen, signature: o.signature || null,
       tierLabel: o.tierLabel || null, reveal: o.reveal !== false,
+      forceStyle: o.forceStyle === undefined ? null : o.forceStyle,      // doar pentru atelierul de probă: felul ales de mână
     };
   }
 
@@ -465,23 +466,26 @@
   const TASTE_FAMILIES = ["BRANCHES", "BUBBLES", "RIBBONS", "CONSTELLATION", "MOSAIC"];
   function features(p) {
     const pl = plan(1000, 1600, p);
-    const out = new Array(10 + REGISTERS).fill(0);
+    const out = new Array(10 + REGISTERS + 3).fill(0);
+    // de la generația 5: un tablou care păstrează desenul nu arată nicio familie; în locul ei se ține minte felul lui (15 desen păstrat, 16 acuarelă, 17 ulei)
+    const style = styleOf(p);
     const fi = pl.family === "CUBES" ? 9 : TASTE_FAMILIES.indexOf(pl.family);
-    if (fi >= 0) out[fi] = 1;
+    if (style !== TODAY) out[10 + REGISTERS + style - 1] = 1;
+    else if (fi >= 0) out[fi] = 1;
     out[10 + Math.max(0, Math.min(REGISTERS - 1, pl.pal.register))] = 1;
-    out[5] = pl.pal.dark ? 1 : 0;
+    out[5] = style === OIL ? 1 : style === WATERCOLOR ? 0 : pl.pal.dark ? 1 : 0;
     const hue = colorToHSV(pl.pal.background)[0];
     out[6] = f(f(f(Math.cos(f(f(f(hue - 30) * f(Math.PI)) / 180))) + 1) / 2);
-    out[7] = pl.backdrop != null ? 1 : 0;
-    out[8] = pl.texture !== "NONE" ? 1 : 0;
+    out[7] = style === TODAY && pl.backdrop != null ? 1 : 0;
+    out[8] = (style === TODAY || style === FAITHFUL) && pl.texture !== "NONE" ? 1 : 0;
     return out;
   }
 
   /** Același text ca Composer.planInfo din aplicație, pentru comparația cu tablourile de referință */
   function planInfo(w, h, p) {
     const pl = plan(w, h, p);
-    const lay = layout(p.strokes, innerRect(w, h, pl), pl.family, p.gen);
-    return { family: pl.family, backdrop: pl.backdrop, texture: pl.texture, palette: pl.pal.name, register: pl.pal.register, dark: pl.pal.dark,
+    const lay = layout(todayStrokes(p), innerRect(w, h, pl), pl.family, p.gen);
+    return { style: STYLE_NAMES[styleOf(p)], family: pl.family, backdrop: pl.backdrop, texture: pl.texture, palette: pl.pal.name, register: pl.pal.register, dark: pl.pal.dark,
       bg: hex(pl.pal.background), stem: hex(pl.pal.stem), ramp: pl.pal.ramp.map(hex).join(","), tip: hex(pl.pal.tip), accents: pl.pal.accents.map(hex).join(","),
       frameW: pl.frameW, double: pl.doubleLine, frame: hex(pl.frameColor), volume: pl.volume, drawSeed: pl.drawSeed.toString(), pearl: pl.pearl, relief: pl.relief,
       cx: lay.cx, cy: lay.cy, scale: lay.scale, amount: lay.amount, tier: pl.tier };
@@ -1573,6 +1577,678 @@
   const long = (x) => BigInt.asIntN(64, x);
 
   /** Composer.render: tabloul întreg, cu ramă și semnătură, pe o pânză de w x h. */
+  // ------------------------------------------------------------------ generația 5: desenul păstrat, acuarela, uleiul (Styles.kt)
+  //
+  // De la generația 5 gestul e ținut minte cu colțuri cu tot (cel mult 60 de puncte pe linie, puse mai des unde linia cotește;
+  // o atingere e un singur punct), iar tabloul poate păstra desenul: linia rămâne cum a fost trasă, formele închise primesc
+  // culoare și compoziția crește pe lângă. Felul îl alege Seva, din gest și din sămânță, niciodată omul.
+  // Socotelile de aici sunt pe 64 de biți, la fel în Styles.kt (Double) și aici (numerele obișnuite ale limbajului), scrise
+  // operație cu operație în aceeași ordine; doar ce ajunge pe pânză trece la 32 de biți. Culorile trec prin blend, ca peste tot.
+
+  const VW = 1080, VH = 1800;                 // coala pe care se citește gestul, mereu aceeași
+  const SHARP5 = 0.87;                        // cam 50 de grade: de aici în sus, punctul e colț
+  const TODAY = 0, FAITHFUL = 1, WATERCOLOR = 2, OIL = 3;
+  const STYLE_NAMES = ["TODAY", "FAITHFUL", "WATERCOLOR", "OIL"];
+
+  const dist5 = (a, b) => Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
+  function len5(p) { let l = 0; for (let i = 1; i < p.length; i++) l += dist5(p[i], p[i - 1]); return l; }
+  function turn5(a, b, c) {
+    let d = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(b.y - a.y, b.x - a.x);
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    return d;
+  }
+  function box5(p) {
+    let l = 1e9, t = 1e9, r = -1e9, b = -1e9;
+    for (let i = 0; i < p.length; i++) { const q = p[i]; if (q.x < l) l = q.x; if (q.x > r) r = q.x; if (q.y < t) t = q.y; if (q.y > b) b = q.y; }
+    const w = r - l, h = b - t;
+    return { l, t, r, b, w, h, d: Math.sqrt(w * w + h * h) };
+  }
+  function centroid5(p) {
+    let x = 0, y = 0;
+    for (let i = 0; i < p.length; i++) { x += p[i].x; y += p[i].y; }
+    return { x: x / p.length, y: y / p.length };
+  }
+  function within5(p, x, y) {
+    let c = false;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+      if (((p[i].y > y) !== (p[j].y > y)) && (x < (p[j].x - p[i].x) * (y - p[i].y) / (p[j].y - p[i].y) + p[i].x)) c = !c;
+    }
+    return c;
+  }
+  function unit5(a, b) {
+    let d = dist5(a, b);
+    if (!(d > 0)) d = 1;
+    return { x: (b.x - a.x) / d, y: (b.y - a.y) / d };
+  }
+
+  /** Din punctele ținute minte, linia de desenat: lină printre puncte, frântă la colțuri. */
+  function curve5(p) {
+    const n = p.length;
+    if (n < 2) return p.slice();
+    const sharp = [];
+    for (let i = 0; i < n; i++) sharp.push(i === 0 || i === n - 1 ? true : Math.abs(turn5(p[i - 1], p[i], p[i + 1])) > SHARP5);
+    const out = [p[0]];
+    for (let i = 0; i < n - 1; i++) {
+      const a = p[i], b = p[i + 1], L = dist5(a, b);
+      const steps = Math.max(1, Math.floor(L / 9 + 0.5));
+      const ta = sharp[i] ? unit5(a, b) : unit5(p[i - 1], b), tb = sharp[i + 1] ? unit5(a, b) : unit5(a, p[i + 2]);
+      for (let s = 1; s <= steps; s++) {
+        const t = s / steps, t2 = t * t, t3 = t2 * t;
+        const h1 = 2 * t3 - 3 * t2 + 1, h2 = t3 - 2 * t2 + t, h3 = 3 * t2 - 2 * t3, h4 = t3 - t2;
+        out.push({ x: h1 * a.x + h2 * ta.x * L + h3 * b.x + h4 * tb.x * L, y: h1 * a.y + h2 * ta.y * L + h3 * b.y + h4 * tb.y * L });
+      }
+    }
+    return out;
+  }
+
+  /** n puncte la pas egal de-a lungul liniei (primul și ultimul rămân). */
+  function even5(p, n) {
+    const total = len5(p);
+    if (!(total > 0) || p.length < 2) return [p[0], p[p.length - 1]];
+    const step = total / (n - 1), out = [p[0]];
+    let acc = 0, i = 1, prev = p[0];
+    while (out.length < n - 1 && i < p.length) {
+      const cur = p[i], d = dist5(prev, cur);
+      if (!(d > 0)) { i++; continue; }
+      if (acc + d >= step) {
+        const t = (step - acc) / d;
+        prev = { x: prev.x + (cur.x - prev.x) * t, y: prev.y + (cur.y - prev.y) * t };
+        out.push(prev); acc = 0;
+      } else { acc += d; prev = cur; i++; }
+    }
+    out.push(p[p.length - 1]);
+    return out;
+  }
+
+  /** O linie care se întoarce de unde a plecat (sau trece peste începutul ei) închide o formă. */
+  function loops5(p) {
+    const b = box5(p), len = len5(p), near = Math.max(26, b.d * 0.16), n = p.length;
+    if (len < b.d * 1.7 || b.d < 30) return false;
+    if (dist5(p[0], p[n - 1]) < near) return true;
+    for (let i = Math.floor(n * 0.7); i < n; i++) if (dist5(p[0], p[i]) < near * 0.6) return true;
+    for (let i = 0; i < Math.ceil(n * 0.3); i++) if (dist5(p[n - 1], p[i]) < near * 0.6) return true;
+    return false;
+  }
+
+  /**
+   * Gestul, citit: fiecare linie cu colțurile ei, formele închise recunoscute (dintr-o linie, sau din mai multe care se
+   * întâlnesc cap la cap), atingerile ca puncte. Totul pe coala de 1080 pe 1800, înainte de așezare.
+   * strokes: liniile din cod, cu puncte 0..1. Întoarce formele și numărătoarea lor (din ea se alege felul tabloului).
+   */
+  function read5(strokes) {
+    const lines = [], all = [];
+    let corners = 0, dots = 0;
+    for (let s = 0; s < strokes.length; s++) {
+      const src = strokes[s];
+      if (src.length === 0) continue;
+      const k = [];
+      for (let i = 0; i < src.length; i++) k.push({ x: src[i].x * VW, y: src[i].y * VH });
+      if (k.length === 1) { lines.push({ dot: true, pts: k }); all.push(k[0]); continue; }
+      for (let i = 1; i < k.length - 1; i++) if (Math.abs(turn5(k[i - 1], k[i], k[i + 1])) > SHARP5) corners++;
+      const c = curve5(k);
+      lines.push({ dot: false, pts: c });
+      for (let i = 0; i < c.length; i++) all.push(c[i]);
+    }
+    const shapes = [];
+    if (all.length === 0) return { shapes, closed: 0, open: 0, dots: 0, corners: 0, strokes: 0 };
+    const whole = box5(all), join = Math.max(34, Math.min(90, whole.d * 0.09));
+    const open = [];
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      if (l.dot) {
+        const c = [];
+        for (let j = 0; j <= 12; j++) c.push({ x: l.pts[0].x + Math.cos(j / 12 * 6.2832) * 9, y: l.pts[0].y + Math.sin(j / 12 * 6.2832) * 9 });
+        shapes.push({ pts: c, closed: true, dot: true }); dots++;
+      } else if (loops5(l.pts)) shapes.push({ pts: l.pts, closed: true, dot: false });
+      else open.push(l.pts);
+    }
+    // linii deschise care se întâlnesc cap la cap și se întorc la început: împreună închid o formă
+    const used = open.map(() => false);
+    for (let i = 0; i < open.length; i++) {
+      if (used[i]) continue;
+      const first = open[i], chain = [i], flip = [false];
+      let end = first[first.length - 1], done = false;
+      while (chain.length < 6 && !done) {
+        let best = -1, bd = join, rev = false;
+        for (let j = 0; j < open.length; j++) {
+          if (used[j] || chain.indexOf(j) >= 0) continue;
+          const o = open[j], d1 = dist5(end, o[0]), d2 = dist5(end, o[o.length - 1]);
+          if (d1 < bd) { bd = d1; best = j; rev = false; }
+          if (d2 < bd) { bd = d2; best = j; rev = true; }
+        }
+        if (best < 0) break;
+        chain.push(best); flip.push(rev);
+        end = rev ? open[best][0] : open[best][open[best].length - 1];
+        if (dist5(end, first[0]) < join) done = true;
+      }
+      if (!done || chain.length < 2) continue;
+      const pts = [];
+      for (let c = 0; c < chain.length; c++) {
+        const o = open[chain[c]];
+        used[chain[c]] = true;
+        if (flip[c]) { for (let q = o.length - 1; q >= 0; q--) pts.push(o[q]); } else { for (let q = 0; q < o.length; q++) pts.push(o[q]); }
+      }
+      shapes.push({ pts, closed: true, dot: false });
+    }
+    let closed = 0, opened = 0;
+    for (let i = 0; i < open.length; i++) if (!used[i]) shapes.push({ pts: open[i], closed: false, dot: false });
+    // o formă așezată înăuntrul alteia (o ușă în casă, un ochi pe o față) știe asta, ca să primească altă culoare decât cea de sub ea
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i], c = centroid5(s.pts);
+      s.span = box5(s.pts).d;
+      if (s.closed && !s.dot) closed++; else if (!s.closed) opened++;
+      let depth = 0;
+      for (let j = 0; j < shapes.length; j++) {
+        const o = shapes[j];
+        if (j !== i && o.closed && !o.dot && box5(o.pts).d > s.span * 1.15 && within5(o.pts, c.x, c.y)) depth++;
+      }
+      s.depth = depth;
+    }
+    // formele mari întâi, ca cele mici să rămână deasupra (sortare stabilă: la egalitate rămâne ordinea în care au fost desenate)
+    const order = shapes.map((s, i) => ({ s, i, key: s.closed ? s.span : 0 }));
+    order.sort((a, b) => (b.key - a.key) || (a.i - b.i));
+    return { shapes: order.map((o) => o.s), closed, open: opened, dots, corners, strokes: lines.length };
+  }
+
+  /** Cât de mult seamănă gestul cu un desen, 0..1: forme închise, multe linii, puncte puse lângă altceva, colțuri. */
+  function drawing5(rd) {
+    let d = 0;
+    if (rd.closed >= 1) d += 0.6 + Math.min(0.3, (rd.closed - 1) * 0.15);
+    if (rd.strokes >= 5) d += 0.35; else if (rd.strokes >= 3) d += 0.2;
+    if (rd.dots >= 1 && rd.strokes > rd.dots) d += 0.15;
+    if (rd.corners >= 2) d += 0.15;
+    return Math.min(1, d);
+  }
+
+  /**
+   * Felul tabloului: 0 ca până acum, 1 desen păstrat, 2 acuarelă, 3 ulei. Gestul dă șansele (un desen limpede e păstrat
+   * de nouă ori din zece, o linie liberă de două ori din zece), sămânța hotărăște. Se poate socoti oricând din cod.
+   */
+  function styleOf5(p, rd) {
+    if (p.gen < 5) return TODAY;
+    if (p.forceStyle !== undefined && p.forceStyle !== null) return p.forceStyle;
+    if (rd.shapes.length === 0) return TODAY;
+    const r = new Random(long(p.seed * 53n + 19n));
+    const u1 = r.nextFloat(), u2 = r.nextFloat();
+    if (u1 < 0.8 - 0.7 * drawing5(rd)) return TODAY;
+    return u2 < 0.44 ? FAITHFUL : u2 < 0.72 ? WATERCOLOR : OIL;
+  }
+  function styleOf(p) { return p.gen < 5 ? TODAY : styleOf5(p, read5(p.strokes)); }
+
+  /** Liniile unui tablou din generația 5, pentru familiile de până acum: linia cu colțuri, la pas egal; atingerea, un mugur scurt. */
+  function todayStrokes(p) {
+    if (p.gen < 5) return p.strokes;
+    const out = [];
+    for (let s = 0; s < p.strokes.length; s++) {
+      const src = p.strokes[s];
+      if (src.length === 0) continue;
+      if (src.length === 1) { out.push([pt(src[0].x, add(src[0].y, 0.015)), pt(src[0].x, sub(src[0].y, 0.015))]); continue; }
+      const k = [];
+      for (let i = 0; i < src.length; i++) k.push({ x: src[i].x * VW, y: src[i].y * VH });
+      const e = even5(curve5(k), 60), line = [];
+      for (let i = 0; i < e.length; i++) line.push(pt(f(e[i].x / VW), f(e[i].y / VH)));
+      out.push(line);
+    }
+    return out;
+  }
+
+  /** Așezarea în tablou: desenul rămâne unde a fost făcut, se mărește dacă e mic și se strânge dacă atinge rama. */
+  function place5(rd, area) {
+    const aw = area.right - area.left, ah = area.bottom - area.top, acx = (area.left + area.right) / 2, acy = (area.top + area.bottom) / 2;
+    const s0 = Math.min(aw / VW, ah / VH);
+    const all = [];
+    for (let i = 0; i < rd.shapes.length; i++) for (let j = 0; j < rd.shapes[i].pts.length; j++) all.push(rd.shapes[i].pts[j]);
+    const b = box5(all);
+    const bw = b.w * s0, bh = b.h * s0, bcx = acx + ((b.l + b.r) / 2 - VW / 2) * s0, bcy = acy + ((b.t + b.b) / 2 - VH / 2) * s0;
+    const mx = aw * 0.07, my = ah * 0.06, iw = aw - 2 * mx, ih = ah - 2 * my;
+    const fillK = Math.max(bw / iw, bh / ih);
+    let k = 1;
+    if (fillK > 1) k = 1 / fillK; else if (fillK > 0 && fillK < 0.62) k = Math.min(2.6, 0.62 / fillK);
+    const nw = bw * k, nh = bh * k;
+    const tx = Math.max(area.left + mx + nw / 2, Math.min(area.right - mx - nw / 2, bcx));
+    const ty = Math.max(area.top + my + nh / 2, Math.min(area.bottom - my - nh / 2, bcy));
+    const sc = s0 * k, ox = (b.l + b.r) / 2, oy = (b.t + b.b) / 2;
+    const out = [];
+    for (let i = 0; i < rd.shapes.length; i++) {
+      const s = rd.shapes[i], pts = [];
+      for (let j = 0; j < s.pts.length; j++) pts.push({ x: tx + (s.pts[j].x - ox) * sc, y: ty + (s.pts[j].y - oy) * sc });
+      const span = box5(pts).d;
+      out.push({ pts, closed: s.closed, dot: s.dot, depth: s.depth, len: len5(pts), size: Math.max(0.25, Math.min(1.5, span / 620)) });
+    }
+    return { shapes: out, cx: tx, cy: ty };
+  }
+
+  // ---- uneltele de desen ale celor trei feluri
+
+  const acc5 = (pal, i) => pal.accents[i % pal.accents.length];
+  const in5 = (r, lo, hi) => lo + (hi - lo) * r.nextFloat();
+  const a5 = (color, a) => withAlpha(color, trunc(a * 255));
+  function poly5(pts, dx, dy) {
+    const path = new Path();
+    path.moveTo(pts[0].x + dx, pts[0].y + dy);
+    for (let i = 1; i < pts.length; i++) path.lineTo(pts[i].x + dx, pts[i].y + dy);
+    return path;
+  }
+  function strokePts5(cv, pts, dx, dy, color, width) { stroke.color = color; stroke.width = width; cv.drawPath(poly5(pts, dx, dy), stroke); }
+  function fillPts5(cv, pts, dx, dy, color) { fill.color = color; cv.drawPath(poly5(pts, dx, dy), fill); }
+  function middle5(shapes) {
+    let x = 0, y = 0, n = 0;
+    for (let i = 0; i < shapes.length; i++) for (let j = 0; j < shapes[i].pts.length; j++) { x += shapes[i].pts[j].x; y += shapes[i].pts[j].y; n++; }
+    return { x: x / n, y: y / n };
+  }
+
+  // ---- desenul păstrat: linia rămâne exact cum a fost trasă; formele închise primesc culoare, iar tabloul crește doar pe lângă desen
+
+  function twig5(cv, r, x, y, a, len, depth, leaf, tip, u) {
+    const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+    const path = new Path();
+    path.moveTo(x, y);
+    path.quadTo(x + Math.cos(a + 0.3) * len * 0.5, y + Math.sin(a + 0.3) * len * 0.5, x2, y2);
+    stroke.color = a5(leaf, 0.9); stroke.width = (1.2 + depth * 1.1) * u;
+    cv.drawPath(path, stroke);
+    if (depth <= 1) {
+      const rad = in5(r, 4, 8) * u;
+      fill.color = a5(r.nextFloat() < 0.6 ? tip : leaf, 0.9);
+      cv.drawCircle(x2, y2, rad, fill);
+      return;
+    }
+    const a1 = a + in5(r, 0.35, 0.8), l1 = len * in5(r, 0.5, 0.7);
+    twig5(cv, r, x2, y2, a1, l1, depth - 1, leaf, tip, u);
+    const a2 = a - in5(r, 0.35, 0.8), l2 = len * in5(r, 0.5, 0.7);
+    twig5(cv, r, x2, y2, a2, l2, depth - 1, leaf, tip, u);
+  }
+
+  function paintFaithful(cv, area, u, r, pal, shapes) {
+    const dark = pal.dark, paper = pal.background;
+    const shade = dark ? BLACK : blend(paper, rgb(0x3A, 0x2A, 0x18), 0.85), light = blend(paper, WHITE, dark ? 0.35 : 0.8);
+    const line = pal.stem, deep = blend(line, BLACK, 0.45), leaf = acc5(pal, 4), tip = pal.tip;
+    const fills = pal.ramp.map((c) => blend(c, paper, dark ? 0.15 : 0.3));
+    const mid = middle5(shapes), k = dark ? 2.2 : 1;
+    // umbra desenului pe hârtie: copii întunecate, tot mai departe și mai șterse
+    const offs = [[7, 11, 0.10], [12, 18, 0.07], [18, 26, 0.045]];
+    for (let o = 0; o < 3; o++) {
+      const col = a5(shade, offs[o][2] * k), dx = offs[o][0] * u, dy = offs[o][1] * u;
+      for (let i = 0; i < shapes.length; i++) {
+        const s = shapes[i];
+        if (s.closed) fillPts5(cv, s.pts, dx, dy, col);
+        strokePts5(cv, s.pts, dx, dy, col, 22 * u);
+      }
+    }
+    // formele închise primesc culoare, cu o lumină înăuntru
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i];
+      if (!s.closed) continue;
+      let c = fills[i % fills.length];
+      if (s.depth % 2 === 1) c = blend(c, line, 0.38);
+      fillPts5(cv, s.pts, 0, 0, a5(c, s.depth > 0 ? 0.92 : 0.8));
+      if (s.dot) continue;
+      const cen = centroid5(s.pts);
+      for (let j = 1; j <= 5; j++) {
+        const sc = 1 - j * 0.13, ox = cen.x - 14 * j * s.size * u, oy = cen.y - 18 * j * s.size * u, pts = [];
+        for (let q = 0; q < s.pts.length; q++) pts.push({ x: ox + (s.pts[q].x - cen.x) * sc, y: oy + (s.pts[q].y - cen.y) * sc });
+        fillPts5(cv, pts, 0, 0, a5(light, 0.085));
+      }
+    }
+    // ce crește pe lângă: rămurele scurte, doar în afară, și puncte de polen
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i];
+      if (s.len < 140 * u) continue;
+      const cen = s.closed ? centroid5(s.pts) : mid;
+      let acc = 0, next = in5(r, 30, 80) * u;
+      for (let q = 1; q < s.pts.length - 1; q++) {
+        acc += dist5(s.pts[q], s.pts[q - 1]);
+        if (acc < next) continue;
+        acc = 0; next = in5(r, 60, 120) * u;
+        const p = s.pts[q], a = Math.atan2(p.y - cen.y, p.x - cen.x) + in5(r, -0.5, 0.5), len = in5(r, 34, 88) * u;
+        const ex = p.x + Math.cos(a) * len * 1.3, ey = p.y + Math.sin(a) * len * 1.3;
+        if (ex < area.left + 24 * u || ex > area.right - 24 * u || ey < area.top + 24 * u || ey > area.bottom - 24 * u) continue;
+        let inside = false;
+        for (let j = 0; j < shapes.length; j++) if (shapes[j].closed && within5(shapes[j].pts, ex, ey)) inside = true;
+        if (inside) continue;
+        twig5(cv, r, p.x, p.y, a, len, 3, leaf, tip, u);
+      }
+    }
+    for (let i = 0; i < 90; i++) {
+      const a = r.nextFloat() * 6.2832, d = in5(r, 260, 620) * u, x = mid.x + Math.cos(a) * d * 0.8, y = mid.y + Math.sin(a) * d;
+      const rad = in5(r, 2, 6) * u, col = a5(r.nextFloat() < 0.5 ? tip : leaf, in5(r, 0.25, 0.6));
+      if (x < area.left + 20 * u || x > area.right - 20 * u || y < area.top + 20 * u || y > area.bottom - 20 * u) continue;
+      fill.color = col;
+      cv.drawCircle(x, y, rad, fill);
+    }
+    // linia omului: o parte întunecată dedesubt, linia, o dungă de lumină deasupra
+    const shine = a5(blend(line, WHITE, 0.75), 0.5);
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i];
+      strokePts5(cv, s.pts, 2.5 * u, 3.5 * u, deep, 17 * u);
+      strokePts5(cv, s.pts, 0, 0, line, 17 * u);
+      strokePts5(cv, s.pts, -3 * u, -3.5 * u, shine, 4 * u);
+    }
+  }
+
+  // ---- acuarela: multe straturi aproape transparente, fiecare cu marginea deformată puțin altfel; deasupra, linia omului în tuș subțire
+
+  /** Conturul unei forme, în n puncte la pas egal: așa marginea unei pete se mișcă la fel de mult peste tot, oricât de drept e desenul. */
+  function ring5(poly, n) {
+    const m = poly.length;
+    let per = 0;
+    for (let i = 0; i < m; i++) per += dist5(poly[(i + 1) % m], poly[i]);
+    if (!(per > 0)) return poly;
+    const out = [], step = per / n;
+    let acc = 0, want = 0;
+    for (let i = 0; i < m && out.length < n; i++) {
+      const a = poly[i], b = poly[(i + 1) % m], d = dist5(a, b);
+      while (want <= acc + d && out.length < n) {
+        const t = d > 0 ? (want - acc) / d : 0;
+        out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+        want += step;
+      }
+      acc += d;
+    }
+    return out;
+  }
+  /** Fiecare latură primește la mijloc un punct împins la întâmplare: marginea se încrețește ca o pată de apă. */
+  function deform5(poly, depth, variance, r) {
+    let pts = poly;
+    for (let d = 0; d < depth; d++) {
+      const out = [];
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        const len = dist5(a, b), ang = r.nextFloat() * 6.2832, m = (r.nextFloat() + r.nextFloat()) * 0.8 * len * variance;
+        out.push(a);
+        out.push({ x: (a.x + b.x) / 2 + Math.cos(ang) * m, y: (a.y + b.y) / 2 + Math.sin(ang) * m });
+      }
+      pts = out;
+    }
+    return pts;
+  }
+  function wash5(cv, r, poly, color, layers, alpha, variance) {
+    const base = deform5(ring5(poly, 40), 2, variance, r), col = a5(color, alpha);
+    for (let l = 0; l < layers; l++) {
+      const p = deform5(base, 1, variance * 1.5, r), path = poly5(p, 0, 0);
+      path.close();
+      fill.color = col;
+      cv.drawPath(path, fill);
+    }
+  }
+  function blob5(r, cx, cy, rad) {
+    const a = [];
+    for (let i = 0; i < 24; i++) { const t = i / 24 * 6.2832, k = rad * in5(r, 0.7, 1.15); a.push({ x: cx + Math.cos(t) * k, y: cy + Math.sin(t) * k * 1.15 }); }
+    return a;
+  }
+  function ribbon5(pts, half) {
+    const L = [], R = [], n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], t = Math.atan2(b.y - a.y, b.x - a.x) + 1.5708;
+      const k = half * (0.55 + 0.45 * Math.sin(i / (n - 1) * 3.1416));
+      L.push({ x: pts[i].x + Math.cos(t) * k, y: pts[i].y + Math.sin(t) * k });
+      R.push({ x: pts[i].x - Math.cos(t) * k, y: pts[i].y - Math.sin(t) * k });
+    }
+    for (let i = n - 1; i >= 0; i--) L.push(R[i]);
+    return L;
+  }
+  const lum5 = (c) => (red(c) * 0.299 + green(c) * 0.587 + blue(c) * 0.114) / 255;
+  /** Hârtia acuarelei: aproape albă, abia atinsă de culoarea tabloului. */
+  function waterPaper(pal) { return blend(rgb(0xF7, 0xF2, 0xE8), pal.dark ? pal.stem : pal.background, 0.12); }
+
+  function paintWatercolor(cv, area, full, u, r, pal, shapes) {
+    const paper = waterPaper(pal), ink = blend(pal.dark ? pal.background : pal.stem, rgb(0x2A, 0x22, 0x28), 0.6);
+    const strong = (c) => (lum5(c) > 0.72 ? blend(c, pal.stem, 0.45) : c);
+    const fills = pal.ramp.map(strong), second = [strong(acc5(pal, 5)), strong(acc5(pal, 4)), strong(pal.tip)];
+    const sky = [blend(acc5(pal, 4), WHITE, 0.45), blend(pal.tip, WHITE, 0.5), blend(acc5(pal, 5), WHITE, 0.45)];
+    fill.color = paper;
+    cv.drawRect(full.left, full.top, full.right, full.bottom, fill);
+    const grain = a5(rgb(0x8A, 0x7F, 0x6A), 0.06), fw = full.right - full.left, fh = full.bottom - full.top;
+    for (let i = 0; i < 700; i++) {
+      const x = full.left + r.nextFloat() * fw, y = full.top + r.nextFloat() * fh, rad = in5(r, 0.8, 2.2) * u;
+      fill.color = grain;
+      cv.drawCircle(x, y, rad, fill);
+    }
+    const mid = middle5(shapes);
+    for (let i = 0; i < 3; i++) {
+      const bx = mid.x + in5(r, -220, 220) * u, by = mid.y + in5(r, -330, 330) * u, rad = in5(r, 300, 420) * u;
+      wash5(cv, r, blob5(r, bx, by, rad), sky[i], 16, 0.036, 0.55);
+    }
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i], odd = s.depth % 2 === 1;
+      if (s.closed) {
+        wash5(cv, r, s.pts, odd ? second[i % second.length] : fills[i % fills.length], 26, 0.06, 0.3);
+        if (s.dot) continue;
+        const cen = centroid5(s.pts), inner = [];
+        for (let q = 0; q < s.pts.length; q++) inner.push({ x: cen.x + 22 * s.size * u + (s.pts[q].x - cen.x) * 0.6, y: cen.y + 30 * s.size * u + (s.pts[q].y - cen.y) * 0.6 });
+        wash5(cv, r, inner, odd ? fills[i % fills.length] : second[i % second.length], 18, 0.03, 0.8);
+        const edge = a5(second[i % second.length], 0.06);
+        for (let j = 0; j < 5; j++) {
+          const dx = in5(r, -3, 3) * u, dy = in5(r, -3, 3) * u, wd = in5(r, 4, 9) * u;
+          strokePts5(cv, s.pts, dx, dy, edge, wd);
+        }
+      } else if (s.len > 120 * u) wash5(cv, r, ribbon5(s.pts, 15 * u), fills[(i + 1) % fills.length], 9, 0.046, 0.28);
+    }
+    for (let i = 0; i < 70; i++) {
+      const a = r.nextFloat() * 6.2832, d = in5(r, 120, 560) * u, q = r.nextFloat(), rad = (q * q * q * 12 + 1.5) * u;
+      const col = a5(fills[i % fills.length], in5(r, 0.12, 0.4));
+      fill.color = col;
+      cv.drawCircle(mid.x + Math.cos(a) * d * 0.85, mid.y + Math.sin(a) * d, rad, fill);
+    }
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i];
+      for (let j = 0; j < 2; j++) {
+        const dx = in5(r, -1.5, 1.5) * u, dy = in5(r, -1.5, 1.5) * u;
+        strokePts5(cv, s.pts, dx, dy, a5(ink, j === 1 ? 0.5 : 0.82), (j === 1 ? 3 : 5.5) * u);
+      }
+    }
+  }
+
+  // ---- uleiul: tușe groase, cu umbră, urme de peri și o creastă luminată; fundal întunecat cu o lumină în spatele desenului; pânză
+
+  function dab5(cv, r, x, y, a, len, wid, color, dark, relief, u) {
+    const dx = Math.cos(a) * len / 2, dy = Math.sin(a) * len / 2, bend = in5(r, -0.25, 0.25) * len;
+    const bx = x + Math.cos(a + 1.5708) * bend, by = y + Math.sin(a + 1.5708) * bend;
+    const nx = Math.cos(a + 1.5708), ny = Math.sin(a + 1.5708);
+    const go = (ox, oy, col, w) => {
+      const path = new Path();
+      path.moveTo(x - dx + ox, y - dy + oy);
+      path.quadTo(bx + ox, by + oy, x + dx + ox, y + dy + oy);
+      stroke.color = col; stroke.width = w;
+      cv.drawPath(path, stroke);
+    };
+    go(3 * u, 4 * u, a5(dark, 0.45 * relief), wid);
+    go(0, 0, color, wid);
+    for (let k = 0; k < 2; k++) {
+      const o = (k === 0 ? -0.22 : 0.2) * wid, col = a5(r.nextFloat() < 0.5 ? WHITE : BLACK, 0.07 * relief);
+      go(nx * o, ny * o, col, 1.6 * u);
+    }
+    go(-2.5 * u, -3 * u, a5(rgb(0xFF, 0xF2, 0xD6), 0.22 * relief), Math.max(2 * u, wid * 0.16));
+  }
+  /** Fondul uleiului: culoarea tabloului, coborâtă în umbră. */
+  function oilGround(pal) { return blend(pal.dark ? pal.background : blend(pal.stem, BLACK, 0.55), rgb(0x1C, 0x16, 0x11), 0.55); }
+
+  function paintOil(cv, area, full, u, r, pal, shapes) {
+    const ground = oilGround(pal), darkest = blend(ground, BLACK, 0.6);
+    const back = [blend(ground, pal.stem, 0.22), blend(ground, acc5(pal, 4), 0.2), blend(ground, acc5(pal, 5), 0.2), blend(ground, rgb(0x4A, 0x3A, 0x28), 0.5), blend(ground, pal.tip, 0.12)];
+    const glow = blend(blend(pal.tip, rgb(0x9A, 0x74, 0x38), 0.6), ground, 0.25);
+    const bright = (c) => (lum5(c) < 0.3 ? blend(c, rgb(0xD9, 0xA4, 0x41), 0.55) : c);
+    const fills = pal.ramp.map(bright), high = blend(fills[0], rgb(0xFF, 0xF0, 0xD0), 0.65), deep = blend(fills[0], BLACK, 0.6);
+    const line = blend(bright(pal.stem), rgb(0xF6, 0xE6, 0xC0), 0.45);
+    fill.color = ground;
+    cv.drawRect(full.left, full.top, full.right, full.bottom, fill);
+    const mid = middle5(shapes), far = 760 * u, fw = full.right - full.left, fh = full.bottom - full.top;
+    const passes = [[250, 250, 440, 130, 210, 0.12, 0.6], [400, 120, 220, 58, 96, 0.26, 0.35]];
+    for (let ps = 0; ps < 2; ps++) {
+      const P = passes[ps];
+      for (let i = 0; i < P[0]; i++) {
+        const x = full.left + r.nextFloat() * fw, y = full.top + r.nextFloat() * fh;
+        const dx = x - mid.x, dy = (y - mid.y) * 0.8, d = Math.sqrt(dx * dx + dy * dy);
+        const a = (r.nextFloat() < 0.3 ? Math.atan2(y - mid.y, x - mid.x) + 1.5708 : -0.5) + in5(r, -0.45, 0.45);
+        let c = blend(back[r.nextIntUntil(back.length)], back[0], P[6]);
+        const near = Math.max(0, 1 - d / far);
+        c = blend(c, glow, near * Math.sqrt(near) * in5(r, 0.6, 1));
+        c = blend(c, ground, in5(r, 0, 0.2));
+        const len = in5(r, P[1], P[2]) * u, wid = in5(r, P[3], P[4]) * u;
+        dab5(cv, r, x, y, a, len, wid, a5(c, 0.92), darkest, P[5], u);
+      }
+    }
+    // formele închise, umplute cu tușe care se rotesc în jurul mijlocului; lumina vine din stânga sus
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i];
+      if (!s.closed || s.dot) continue;
+      const cen = centroid5(s.pts);
+      let rad = 0;
+      for (let q = 0; q < s.pts.length; q++) rad = Math.max(rad, dist5(s.pts[q], cen));
+      const base = s.depth % 2 === 1 ? blend(fills[i % fills.length], deep, 0.6) : fills[i % fills.length], other = fills[(i + 1) % fills.length];
+      const wid = Math.max(14 * u, Math.min(44 * u, rad * 0.22)), want = Math.floor(rad * rad / (wid * 8 * u) + 0.5);
+      let made = 0;
+      for (let t = 0; t < 4000 && made < want; t++) {
+        const x = cen.x + in5(r, -rad, rad), y = cen.y + in5(r, -rad, rad);
+        if (!within5(s.pts, x, y)) continue;
+        made++;
+        const lit = ((x - cen.x) * -0.6 + (y - cen.y) * -0.8) / rad;
+        let c = lit > 0 ? blend(base, high, lit * 0.75) : blend(base, deep, -lit * 0.8);
+        c = blend(c, other, in5(r, 0, 0.3));
+        const a = Math.atan2(y - cen.y, x - cen.x) + 1.5708 + in5(r, -0.4, 0.4), len = wid * in5(r, 1.3, 2), w2 = wid * in5(r, 0.75, 1.05);
+        dab5(cv, r, x, y, a, len, w2, c, darkest, 0.75, u);
+      }
+    }
+    // linia omului, din tușe puse cap la cap; ce e desenat peste o formă plină se face închis la culoare, ca să se vadă
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i], over = s.depth % 2 === 1, tone = over ? blend(deep, darkest, 0.4) : line, k = over ? 0.72 : 1;
+      if (s.dot) { const cen = centroid5(s.pts), a = in5(r, -0.6, 0.6); dab5(cv, r, cen.x, cen.y, a, 12 * u, 22 * u, tone, darkest, 1, u); continue; }
+      let acc = 10 * u;
+      for (let q = 1; q < s.pts.length; q++) {
+        let a = s.pts[q - 1];
+        const b = s.pts[q], dir = Math.atan2(b.y - a.y, b.x - a.x);
+        let d = dist5(a, b);
+        while (d > 0 && acc + d >= 20 * u) {
+          const t = (20 * u - acc) / d;
+          a = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+          d = dist5(a, b); acc = 0;
+          const x = a.x + in5(r, -3, 3) * u, y = a.y + in5(r, -3, 3) * u, ang = dir + in5(r, -0.18, 0.18);
+          const len = in5(r, 36, 50) * k * u, wid = in5(r, 18, 24) * k * u;
+          const c = blend(tone, r.nextFloat() < 0.5 ? high : deep, in5(r, 0, over ? 0.12 : 0.3));
+          dab5(cv, r, x, y, ang, len, wid, c, darkest, 1, u);
+        }
+        acc += d;
+      }
+    }
+    // țesătura pânzei și umbra de la margini
+    fill.color = a5(BLACK, 0.05);
+    for (let y = full.top; y < full.bottom; y += 8 * u) cv.drawRect(full.left, y, full.right, y + 1.5 * u, fill);
+    fill.color = a5(rgb(0xFF, 0xF0, 0xD2), 0.035);
+    for (let x = full.left; x < full.right; x += 8 * u) cv.drawRect(x, full.top, x + 1.5 * u, full.bottom, fill);
+    for (let i = 0; i < 12; i++) {
+      const inset = (i * 11 - 30) * u;
+      stroke.color = a5(rgb(10, 6, 2), 0.045 - i * 0.003); stroke.width = 70 * u;
+      cv.drawRect(area.left + inset, area.top + inset, area.right - inset, area.bottom - inset, stroke);
+    }
+    // o baghetă aurită la marginea pânzei
+    stroke.color = rgb(0x8C, 0x6A, 0x2C); stroke.width = 7 * u;
+    cv.drawRect(area.left + 3.5 * u, area.top + 3.5 * u, area.right - 3.5 * u, area.bottom - 3.5 * u, stroke);
+    stroke.color = a5(rgb(0xE8, 0xCF, 0x8E), 0.85); stroke.width = 1.6 * u;
+    cv.drawRect(area.left + 2.2 * u, area.top + 2.2 * u, area.right - 2.2 * u, area.bottom - 2.2 * u, stroke);
+    stroke.color = a5(rgb(0x4A, 0x36, 0x12), 0.9); stroke.width = 1.4 * u;
+    cv.drawRect(area.left + 7.6 * u, area.top + 7.6 * u, area.right - 7.6 * u, area.bottom - 7.6 * u, stroke);
+  }
+
+  /** Paleta după care se scriu semnătura și semnul rarității: hârtia e a felului, nu a paletei. */
+  function stylePal(pal, style) {
+    if (style === WATERCOLOR) return new Palette(pal.name, waterPaper(pal), pal.dark ? pal.background : pal.stem, pal.ramp, pal.tip, false, pal.register);
+    if (style === OIL) return new Palette(pal.name, oilGround(pal), pal.stem, pal.ramp, rgb(0xE8, 0xCF, 0x8E), true, pal.register);
+    return pal;
+  }
+
+  /** Tabloul din generația 5 care păstrează desenul. area = tabloul; full = până unde se întinde hârtia (aceeași, în afară de fundalul telefonului). */
+  function paintStyle(cv, area, full, dp, pl, p, style, rd) {
+    const u = dp / 3, placed = place5(rd, area), r = new Random(long(p.seed * 59n + 23n));
+    if (style === FAITHFUL) { background(cv, area, dp, pl.r, pl.pal, pl.texture); paintFaithful(cv, area, u, r, pl.pal, placed.shapes); }
+    else if (style === WATERCOLOR) paintWatercolor(cv, area, full, u, r, pl.pal, placed.shapes);
+    else paintOil(cv, area, full, u, r, pl.pal, placed.shapes);
+    return placed;
+  }
+
+  // ---- gestul ținut cu colțuri (Styles.distill5): se face o singură dată, pe telefonul celui care desenează
+
+  function keep5(raw) {
+    const total = len5(raw);
+    if (raw.length < 3 || total < 12) return [raw[0], raw[raw.length - 1]];
+    let n = Math.max(8, Math.min(420, Math.round(total / 6))), u = even5(raw, n + 1);
+    for (let k = 0; k < 3; k++) {
+      const s = [u[0]];
+      for (let i = 1; i < u.length - 1; i++) s.push({ x: (u[i - 1].x + 2 * u[i].x + u[i + 1].x) / 4, y: (u[i - 1].y + 2 * u[i].y + u[i + 1].y) / 4 });
+      s.push(u[u.length - 1]);
+      u = s;
+    }
+    n = u.length - 1;
+    if (n < 2) return [u[0], u[u.length - 1]];
+    // colțurile: unde direcția se schimbă mult pe o bucată scurtă, o dată pentru fiecare cot
+    const win = 4, ang = [], corners = [0];
+    for (let i = 0; i <= n; i++) ang.push(i < win || i > n - win ? 0 : Math.abs(turn5(u[i - win], u[i], u[i + win])));
+    for (let i = win; i <= n - win; i++) {
+      if (ang[i] < 0.96) continue;
+      let top = true;
+      for (let k = i - win; k <= i + win; k++) if (ang[k] > ang[i] || (ang[k] === ang[i] && k < i)) top = false;
+      if (top) corners.push(i);
+    }
+    corners.push(n);
+    // costul fiecărui pas: lungimea lui și cât cotește acolo; punctele se împart după cost
+    const t = [0];
+    for (let i = 1; i < n; i++) t[i] = i < 3 || i > n - 3 ? 0 : Math.abs(turn5(u[i - 3], u[i], u[i + 3])) / 3;
+    t[n] = 0;
+    for (const c of corners) for (let j = Math.max(1, c - 3); j <= Math.min(n - 1, c + 3); j++) t[j] = 0;
+    let bend = 0;
+    for (let i = 1; i < n; i++) bend += t[i];
+    const cost = [0];
+    for (let i = 1; i <= n; i++) cost[i] = cost[i - 1] + dist5(u[i], u[i - 1]) / total + (bend > 0 ? (t[i - 1] + t[i]) / 2 / bend : 0);
+    const segs = [];
+    let sum = 0;
+    for (let k = 1; k < corners.length; k++) {
+      const a = corners[k - 1], b = corners[k], chord = dist5(u[a], u[b]);
+      let off = 0;
+      for (let i = a + 1; i < b; i++) off = Math.max(off, Math.abs((u[b].x - u[a].x) * (u[a].y - u[i].y) - (u[a].x - u[i].x) * (u[b].y - u[a].y)) / (chord > 0 ? chord : 1));
+      const m = chord > 0 && off < Math.max(4, chord * 0.012) ? 1 : Math.max(2, Math.round(59 * (cost[b] - cost[a]) / cost[n]));
+      segs.push({ a, b, m }); sum += m;
+    }
+    while (sum > 59) {
+      let big = segs[0];
+      for (const g of segs) if (g.m > big.m) big = g;
+      if (big.m <= 1) break;
+      big.m--; sum--;
+    }
+    const out = [u[0]];
+    for (const g of segs) {
+      let j = g.a;
+      for (let q = 1; q < g.m; q++) {
+        const want = cost[g.a] + (cost[g.b] - cost[g.a]) * q / g.m;
+        while (j < g.b - 1 && cost[j + 1] < want) j++;
+        const span = cost[j + 1] - cost[j], fr = span > 0 ? (want - cost[j]) / span : 0;
+        out.push({ x: u[j].x + (u[j + 1].x - u[j].x) * fr, y: u[j].y + (u[j + 1].y - u[j].y) * fr });
+      }
+      out.push(u[g.b]);
+    }
+    return out.length > 60 ? even5(out, 60) : out;
+  }
+
+  /**
+   * Din gesturile brute, esența lor pentru generația 5: fiecare linie cu colțurile ei, în cel mult 60 de puncte pe grila codului;
+   * o atingere, un singur punct. Agitația și încetineala se socotesc ca până acum.
+   */
+  function distill5(raw, w, h, light, battery) {
+    const old = distill(raw, w, h, light, battery), strokes = [];
+    for (const st of raw) {
+      if (st.points.length === 0) continue;
+      const v = st.points.map((q) => ({ x: q.x / w * VW, y: q.y / h * VH }));
+      const k = v.length === 1 || len5(v) < 10 ? [v[0]] : keep5(v);
+      const line = [];
+      for (const q of k) {
+        const g = [grid(q.x / VW), grid(q.y / VH)], last = line[line.length - 1];
+        if (!last || last[0] !== g[0] || last[1] !== g[1]) line.push(g);
+      }
+      strokes.push(line);
+    }
+    if (strokes.length === 0) return old;
+    return { strokes, nervous: old.nervous, slow: old.slow, light: old.light, battery: old.battery };
+  }
+
+
   function render(cv, w, h, dp0, p) {
     const dp = f(dp0);
     const pl = plan(w, h, p);
@@ -1583,9 +2259,13 @@
     frameUnder(cv, w, h, dp, pl, p.seed);
     cv.save();
     cv.clipRect(inner.left, inner.top, inner.right, inner.bottom);
-    background(cv, inner, dp, r, pal, pl.texture);
+    // generația 5: Seva alege, din gest și din sămânță, dacă tabloul păstrează desenul
+    const rd = p.gen >= 5 ? read5(p.strokes) : null, style = rd ? styleOf5(p, rd) : TODAY;
+    const spal = stylePal(pal, style);
+    if (style !== TODAY) paintStyle(cv, inner, inner, dp, pl, p, style, rd);
+    else background(cv, inner, dp, r, pal, pl.texture);
 
-    const lay = layout(p.strokes, inner, family, p.gen);
+    const lay = layout(style !== TODAY ? [] : todayStrokes(p), inner, family, p.gen);
     const fitted = lay.strokes;
     const dpE = mul(dp, lay.scale);
     amount = lay.amount;
@@ -1644,12 +2324,12 @@
     if (p.signature && p.signature.trim().length > 0) {
       const m = Math.min(w, h);
       text.size = mul(m, 0.026);
-      text.color = withAlpha(ink(pal), 0xD0);
+      text.color = withAlpha(ink(spal), 0xD0);
       cv.drawText(p.signature, sub(inner.right, mul(m, 0.05)), sub(inner.bottom, mul(m, 0.05)), text);
     }
-    if (pl.tier > 0) rarityMark(cv, inner, Math.min(w, h), pal, pl.tier, p.tierLabel || null);
+    if (pl.tier > 0) rarityMark(cv, inner, Math.min(w, h), spal, pl.tier, p.tierLabel || null);
     cv.restore();
-    frameOver(cv, inner, dp, pal, pl.doubleLine);
+    frameOver(cv, inner, dp, spal, pl.doubleLine);
   }
 
 
@@ -1951,7 +2631,16 @@
     background(cv, inner, dp, r, pal, pl.texture);
 
     // filigranul: compoziția, mare și aproape ștearsă
-    const lay = layout(p.strokes, inner, pl.family, p.gen);
+    // la un tablou care păstrează desenul, filigranul e chiar desenul
+    const rd = p.gen >= 5 ? read5(p.strokes) : null, style = rd ? styleOf5(p, rd) : TODAY;
+    if (style !== TODAY) {
+      const placed = place5(rd, inner);
+      cv.saveLayerAlpha(inner.left, inner.top, inner.right, inner.bottom, 0x1A);
+      scaleAt(cv, F(1.35), F(1.35), f(placed.cx), f(placed.cy));
+      for (let i = 0; i < placed.shapes.length; i++) strokePts5(cv, placed.shapes[i].pts, 0, 0, pal.stem, 17 * dp / 3);
+      cv.restore();
+    }
+    const lay = layout(style !== TODAY ? [] : todayStrokes(p), inner, pl.family, p.gen);
     const dpE = mul(dp, lay.scale);
     amount = lay.amount;
     try {
@@ -2053,7 +2742,7 @@
 
   // ------------------------------------------------------------------ codul unui dar (Codec.kt)
 
-  const CODE_VERSION = 7, GEN = 4;
+  const CODE_VERSION = 7, GEN = 5;
 
   /**
    * Coala: orice tablou se compune mereu la aceeași mărime (ca în aplicație, Composer.SHEET_*), apoi doar se mărește sau
@@ -2324,6 +3013,6 @@
     render, ink, Path, Recorder, Canvas2D, NullCanvas,
     renderEnvelope, decode, signature, paramsFromPiece, CODE_VERSION, GEN, SHEET,
     renderBack, stampFor, stampDate, renderEnvelopePal,
-    tierOf, renderBlank, distill, encode, envelopeKey, NOTE_MAX, features, linkCode, codeFromLink,
+    tierOf, renderBlank, distill, distill5, styleOf, read5, drawing5, STYLE_NAMES, todayStrokes, encode, envelopeKey, NOTE_MAX, features, linkCode, codeFromLink,
     ARMONIE, NEON, PASTEL, TUS, BRUT, REGISTERS, _internals: { f, F, hsv, luminance, contrast, mix, generate, wobble } };
 });
