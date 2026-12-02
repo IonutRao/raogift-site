@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "18";
+  var BUILD = "19";
   // limba: cea aleasă în Despre, altfel a telefonului
   var lang = (function () {
     var chosen = null;
@@ -148,6 +148,7 @@
       collection: "Colecția", back: "Înapoi", del: "Șterge", cancel: "Renunță",
       collectionEmpty: "Colecția e goală deocamdată. Primul tablou te așteaptă pe ecranul de desen.",
       deleteAsk: "Ștergi tabloul din colecție?",
+      traceAsk: "Ștergi urma din Dăruite?", traceText: "Urma nu se va mai vedea aici. Medaliile rămân, iar tabloul rămâne la cel care l-a primit.",
       nameTitle: "Cum te semnezi?",
       nameMessage: "Numele tău va apărea discret pe fiecare tablou, ca semnătura unui pictor. Fără cont, fără internet.",
       nameHint: "Numele tău", nameOk: "Gata",
@@ -279,6 +280,7 @@
       collection: "Collection", back: "Back", del: "Delete", cancel: "Cancel",
       collectionEmpty: "Your collection is empty for now. The first piece is waiting on the drawing screen.",
       deleteAsk: "Remove this piece from your collection?",
+      traceAsk: "Remove this trace from Given?", traceText: "The trace will no longer show here. Your medals stay, and the piece stays with the one who received it.",
       nameTitle: "How do you sign?",
       nameMessage: "Your name will appear discreetly on every piece, like a painter's signature. No account, no internet.",
       nameHint: "Your name", nameOk: "Done",
@@ -332,6 +334,7 @@
       if (p.from) o.from = p.from;
       if (p.fromId && p.fromId !== "0") o.fid = p.fromId;
       if (p.giftedAt) o.giftedAt = p.giftedAt;
+      if (p.hidden) o.hidden = true;
       if (p.note) o.note = p.note;
       if (p.note || p.burned || p.occasion) { o.noteBy = p.noteBy || ""; o.noteAt = p.noteAt || 0; }
       if (p.occasion) o.occasion = p.occasion;
@@ -345,7 +348,7 @@
         strokes: o.strokes.map(function (flat) { var s = []; for (var i = 0; i + 1 < flat.length; i += 2) s.push([flat[i], flat[i + 1]]); return s; }),
         from: o.from || null, fromId: o.fid || "0", giftedAt: o.giftedAt || null,
         note: o.note || null, noteBy: o.noteBy === undefined ? null : o.noteBy, noteAt: o.noteAt || 0,
-        secret: !!o.secret, burned: !!o.burned, occasion: o.occasion | 0 };
+        secret: !!o.secret, burned: !!o.burned, occasion: o.occasion | 0, hidden: !!o.hidden };
     }
     function load() {
       if (pieces) return pieces;
@@ -377,8 +380,9 @@
       },
       /** Tablourile păstrate, cele mai noi întâi. */
       list: function () { return load().filter(function (x) { return !x.giftedAt; }); },
-      /** Urmele celor dăruite. */
-      given: function () { return load().filter(function (x) { return !!x.giftedAt; }); },
+      /** Urmele celor dăruite, cum se văd în „Dăruite”. O urmă ștearsă de om (hidden) nu se mai arată, dar rămâne ținută minte:
+       *  din urme se numără medaliile, iar urma e cea care spune că tabloul e la cel care l-a primit (propriul link nu-l aduce înapoi). */
+      given: function () { return load().filter(function (x) { return !!x.giftedAt && !x.hidden; }); },
       /** Tabloul schimbat (spatele scris, plecarea în dar) se scrie la loc. */
       update: function (p) { load(); var i = pieces.findIndex(function (x) { return x.id === p.id; }); if (i >= 0) pieces[i] = p; else pieces.unshift(p); save(); },
       /**
@@ -402,7 +406,7 @@
           // propriul link, deschis de mine: darul e la cel care l-a primit
           if (sentByMe) return "OWN";
           pieces.splice(i, 1);
-          have.giftedAt = null;
+          have.giftedAt = null; have.hidden = false;
           if (!mine && p.from) { have.from = p.from; have.fromId = p.fromId; }
           // spatele vine cum a ajuns la celălalt: întreg sau ars
           have.note = p.note; have.noteBy = p.noteBy; have.noteAt = p.noteAt; have.secret = p.secret; have.burned = p.burned; have.occasion = p.occasion;
@@ -1342,6 +1346,14 @@
       else jobs.push({ p: p, key: key, given: given, img: img });
       // urma unui tablou dăruit nu se deschide: tabloul e la cel care l-a primit
       if (!given) cell.addEventListener("click", function () { openViewer(i, false); });
+      // în schimb poate fi scoasă din listă: aplicația o ține minte mai departe (medaliile, regula darului)
+      else cell.addEventListener("click", function () {
+        ask({ title: T.traceAsk, text: T.traceText, ok: T.del, cancel: T.cancel }).then(function (yes) {
+          if (!yes) return;
+          p.hidden = true; Store.update(p);
+          onShow.collection();
+        });
+      });
       grid.appendChild(cell);
     });
     work();
@@ -1911,6 +1923,7 @@
     var noted = !!(p.note && p.note.trim());
     if (p.from) o.from = p.from;
     if (p.giftedAt) o.giftedAt = p.giftedAt;
+    if (p.hidden) o.hidden = true;
     if (p.aid && p.aid !== "0") o.aid = String(p.aid);
     if (p.fromId && p.fromId !== "0") o.fid = String(p.fromId);
     if (noted) o.note = p.note;
@@ -1943,7 +1956,7 @@
       light: sense(j.light), battery: sense(j.battery), strokes: strokes,
       from: typeof j.from === "string" ? j.from : null, fromId: j.fid === undefined ? "0" : String(j.fid), giftedAt: j.giftedAt || null,
       note: typeof j.note === "string" ? j.note : null, noteBy: typeof j.noteBy === "string" ? j.noteBy : null, noteAt: j.noteAt || 0,
-      secret: !!j.secret, burned: !!j.burned, occasion: j.occasion | 0 };
+      secret: !!j.secret, burned: !!j.burned, occasion: j.occasion | 0, hidden: !!j.hidden };
   }
   var BIG = "seed|aid|fid|authorId";     // numere de 64 de biți: în fișier stau ca numere, în pagină ca text
   function exportText() {
