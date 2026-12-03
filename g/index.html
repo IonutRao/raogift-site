@@ -77,7 +77,7 @@
   <h1 id="head" hidden></h1>
   <p id="say" hidden></p>
   <a id="open" class="btn" href="#" hidden></a>
-  <a id="play" class="btn soft" href="https://play.google.com/store/apps/details?id=ro.ovidiu.seva" hidden></a>
+  <a id="play" class="btn soft" href="https://play.google.com/store/apps/details?id=ro.ovidiu.seva&amp;referrer=utm_source%3Ddar%26utm_medium%3Dsevarao%26utm_campaign%3Ddar" hidden></a>
   <p id="info" class="muted" hidden></p>
   <p id="after" class="muted" hidden></p>
   <p id="update" class="muted" hidden></p>
@@ -140,7 +140,8 @@
   var ua = navigator.userAgent || "";
   var android = /Android/i.test(ua);
   var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-  var playUrl = "https://play.google.com/store/apps/details?id=ro.ovidiu.seva";
+  // eticheta (referrer) spune magazinului Play că omul a venit dintr-un dar; se vede în Play Console, la sursele de trafic
+  var playUrl = "https://play.google.com/store/apps/details?id=ro.ovidiu.seva&referrer=utm_source%3Ddar%26utm_medium%3Dsevarao%26utm_campaign%3Ddar";
   var arrived = location.hash ? location.hash.substring(1) : "";
   // în link, codul are o bară după fiecare 40 de semne (vezi Seva.linkCode); aici redevine codul obișnuit
   var code = window.Seva && Seva.codeFromLink ? Seva.codeFromLink(arrived) : arrived;
