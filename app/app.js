@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "19";
+  var BUILD = "20";
   // limba: cea aleasă în Despre, altfel a telefonului
   var lang = (function () {
     var chosen = null;
@@ -293,7 +293,9 @@
   var BG = "#141318";
   // Generația cu care se nasc tablourile făcute aici: 5 (desen păstrat, acuarelă, ulei), de la 1 dec. 2026, când Android 1.4
   // (prima care o înțelege) a fost trimisă în Google Play. Un dar de aici, ajuns pe un Android mai vechi, cere actualizarea aplicației.
-  var MAKE_GEN = Seva.GEN;
+  // 7 dec. 2026: pagina înțelege generația 6 (uleiul refăcut), dar face încă tablouri din generația 5, ca darurile de aici să se
+  // deschidă și pe Android 1.10. După ce Android 1.11 e publicat în Google Play, linia redevine: var MAKE_GEN = Seva.GEN;
+  var MAKE_GEN = 5;
   var S = Seva.SHEET;
   var mk = function (w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
   var sheet = mk(S.w, S.h);    // coala pe care se compune orice tablou, mereu la aceeași mărime

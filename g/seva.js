@@ -2039,7 +2039,7 @@
     }
   }
 
-  // ---- uleiul: tușe groase, cu umbră, urme de peri și o creastă luminată; fundal întunecat cu o lumină în spatele desenului; pânză
+  // ---- uleiul din generația 5 (rămâne doar pentru tablourile făcute cu ea): tușe groase, cu umbră, urme de peri și o creastă luminată; fundal întunecat cu o lumină în spatele desenului; pânză
 
   function dab5(cv, r, x, y, a, len, wid, color, dark, relief, u) {
     const dx = Math.cos(a) * len / 2, dy = Math.sin(a) * len / 2, bend = in5(r, -0.25, 0.25) * len;
@@ -2149,18 +2149,182 @@
     cv.drawRect(area.left + 7.6 * u, area.top + 7.6 * u, area.right - 7.6 * u, area.bottom - 7.6 * u, stroke);
   }
 
+  // ---- uleiul din generația 6: totul e făcut din tușe mici de pensulă. Fondul curge în jurul desenului și se luminează în spatele lui;
+  //      formele sunt modelate din tușe scurte, cu lumină din stânga sus; linia omului rămâne subțire, închisă, pictată peste.
+
+  /** Aduce o culoare la luminozitatea cerută. */
+  function tone6(c, t) { const l = lum5(c); return l > t ? blend(c, BLACK, 1 - t / l) : blend(c, WHITE, (t - l) / (1 - l)); }
+  /** Culoare de ulei: plină, dar nu țipătoare, oricum ar fi fost în paletă. (Socotită pe 32 de biți, ca pe Android.) */
+  function vivid6(c) { const h = colorToHSV(c); return HSVToColor(h[0], coerce(h[1], F(0.4), F(0.74)), coerce(h[2], F(0.74), F(0.93))); }
+  /** Aceeași culoare, cu nuanța rotită și cu saturația și lumina înmulțite. */
+  function turn6(c, deg, sat, val) {
+    const h = colorToHSV(c);
+    return HSVToColor(f(f(f(h[0] + deg) + 360) % 360), coerce(f(h[1] * F(sat)), 0, 1), coerce(f(h[2] * F(val)), 0, 1));
+  }
+  /**
+   * Fondul uleiului nou. Paleta Sevei își alege fundalul ca să se potrivească cu desenul: uleiul îi păstrează nuanța,
+   * doar o face mai plină și o coboară la un ton mijlociu (închis, pentru paletele întunecate). Un fundal aproape gri sau aproape negru
+   * nu are o nuanță a lui: atunci fondul o ia pe a accentului pus de paletă în contrast cu desenul.
+   */
+  function oilGround6(pal) {
+    let h = colorToHSV(pal.background);
+    if (h[1] < F(0.14) || (pal.dark && h[2] < F(0.22))) h = colorToHSV(acc5(pal, 6));
+    return tone6(HSVToColor(h[0], coerce(f(h[1] * F(1.5)), F(0.3), F(0.62)), coerce(h[2], F(0.5), F(0.8))), pal.dark ? 0.23 : 0.36);
+  }
+  function area6(pts) {
+    let a = 0;
+    for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a += p.x * q.y - q.x * p.y; }
+    return Math.abs(a) / 2;
+  }
+  /** O tușă: o linie scurtă, ușor arcuită, mutată cu (ox, oy). */
+  function touch6(cv, x, y, a, len, bend, ox, oy, color, wid) {
+    const dx = Math.cos(a) * len / 2, dy = Math.sin(a) * len / 2, nx = Math.cos(a + 1.5708), ny = Math.sin(a + 1.5708);
+    const path = new Path();
+    path.moveTo(x - dx + ox, y - dy + oy);
+    path.quadTo(x + nx * bend + ox, y + ny * bend + oy, x + dx + ox, y + dy + oy);
+    stroke.color = color; stroke.width = wid;
+    cv.drawPath(path, stroke);
+  }
+  /** O tușă de pastă: culoarea, apoi, uneori, o muchie luminată și una umbrită, ca vopseaua groasă. */
+  function paste6(cv, r, x, y, a, len, wid, color, light, dark, relief, u) {
+    const bend = in5(r, -0.16, 0.16) * len, q = r.nextFloat();
+    touch6(cv, x, y, a, len, bend, 0, 0, color, wid);
+    if (q < 0.4) touch6(cv, x, y, a, len * 0.82, bend, -0.26 * wid, -0.3 * wid, a5(light, 0.2 * relief), Math.max(1.3 * u, wid * 0.13));
+    else if (q < 0.7) touch6(cv, x, y, a, len * 0.82, bend, 0.28 * wid, 0.32 * wid, a5(dark, 0.22 * relief), Math.max(1.3 * u, wid * 0.13));
+  }
+
+  function paintOil6(cv, area, full, u, r, pal, shapes) {
+    const ground = oilGround6(pal), shade = blend(ground, rgb(0x12, 0x0C, 0x0A), 0.78), warm = rgb(0xFF, 0xEC, 0xC8);
+    const fills = [vivid6(pal.ramp[1 % pal.ramp.length]), vivid6(acc5(pal, 4)), vivid6(pal.ramp[2 % pal.ramp.length]), vivid6(acc5(pal, 5))], second = [vivid6(pal.tip), vivid6(acc5(pal, 6))];
+    const line = blend(tone6(blend(ground, pal.stem, 0.35), 0.1), rgb(0x18, 0x10, 0x16), 0.45);
+    const fw = full.right - full.left, fh = full.bottom - full.top, mid = middle5(shapes);
+    fill.color = ground;
+    cv.drawRect(full.left, full.top, full.right, full.bottom, fill);
+
+    // fondul: tușe scurte care se rotesc în jurul desenului și, mai departe, curg într-o singură direcție; în spatele desenului, mai multă lumină
+    const glow = blend(tone6(ground, 0.62), warm, 0.3), tints = [turn6(ground, 24, 1.15, 1.12), turn6(ground, -26, 1.1, 0.9), blend(ground, acc5(pal, 6), 0.3), blend(ground, pal.stem, 0.25)];
+    const far = 640 * u, ph1 = in5(r, 0, 6.2832), ph2 = in5(r, 0, 6.2832), base = in5(r, -0.75, -0.25), spin = r.nextFloat() < 0.5 ? 1 : -1;
+    const count = Math.floor(fw * fh / (1070 * u * u) * 1.55 + 0.5);
+    for (let i = 0; i < count; i++) {
+      const x = full.left + r.nextFloat() * fw, y = full.top + r.nextFloat() * fh;
+      const dx = x - mid.x, dy = (y - mid.y) * 0.82, d = Math.sqrt(dx * dx + dy * dy), near = Math.max(0, 1 - d / far);
+      const ga = base + 0.45 * Math.sin(x / (190 * u) + ph1) + 0.35 * Math.sin(y / (240 * u) + ph2), ta = Math.atan2(dy, dx) + 1.5708 * spin, w = near * 0.9;
+      const a = Math.atan2(Math.sin(ga) * (1 - w) + Math.sin(ta) * w, Math.cos(ga) * (1 - w) + Math.cos(ta) * w) + in5(r, -0.2, 0.2);
+      let c = blend(ground, glow, near * Math.sqrt(near) * in5(r, 0.5, 0.95));
+      c = blend(c, tints[r.nextIntUntil(tints.length)], in5(r, 0.04, 0.34));
+      c = blend(c, r.nextFloat() < 0.5 ? shade : warm, in5(r, 0, 0.14));
+      paste6(cv, r, x, y, a, in5(r, 46, 86) * u, in5(r, 13, 20) * u, c, warm, shade, 0.8, u);
+    }
+
+    // umbra desenului pe pânză
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i];
+      if (s.closed && s.depth === 0 && !s.dot) fillPts5(cv, s.pts, 7 * u, 10 * u, a5(shade, 0.34));
+    }
+
+    // formele închise: un strat de culoare, apoi tușe scurte care pleacă din mijloc; lumina vine din stânga sus
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i];
+      if (!s.closed) continue;
+      const odd = s.depth % 2 === 1, hue = odd ? second[((s.depth - 1) / 2) % second.length] : fills[i % fills.length];
+      const high = blend(turn6(hue, -14, 0.8, 1.1), warm, 0.42), deep = turn6(hue, 16, 1.12, 0.6), other = turn6(hue, odd ? -30 : 28, 1, 0.96);
+      fillPts5(cv, s.pts, 0, 0, blend(hue, deep, 0.35));
+      if (s.dot) continue;
+      const cen = centroid5(s.pts);
+      let rad = 0;
+      for (let q = 0; q < s.pts.length; q++) rad = Math.max(rad, dist5(s.pts[q], cen));
+      // tușa crește odată cu forma, dar încet: o formă cât tot tabloul e acoperită la fel de bine ca o petală
+      const wid = Math.max(7 * u, Math.min(17 * u, rad * 0.11)) + Math.min(13 * u, Math.max(0, rad - 250 * u) * 0.05), want = Math.min(700, Math.floor(area6(s.pts) / (wid * wid * 1.25) + 0.5));
+      let made = 0;
+      for (let t = 0; t < 6000 && made < want; t++) {
+        const x = cen.x + in5(r, -rad, rad), y = cen.y + in5(r, -rad, rad);
+        const a = Math.atan2(y - cen.y, x - cen.x) + in5(r, -0.5, 0.5), len = wid * in5(r, 2, 3.4);
+        const reach = len * 0.5 + wid * 0.25, ex = Math.cos(a) * reach, ey = Math.sin(a) * reach;      // tușa rămâne înăuntrul formei
+        if (!within5(s.pts, x, y) || !within5(s.pts, x + ex, y + ey) || !within5(s.pts, x - ex, y - ey)) continue;
+        made++;
+        const lit = ((x - cen.x) * -0.6 + (y - cen.y) * -0.8) / rad + in5(r, -0.25, 0.25);
+        let c = lit > 0 ? blend(hue, high, Math.min(1, lit * 1.05)) : blend(hue, deep, Math.min(1, -lit * 0.95));
+        c = blend(c, other, in5(r, 0, 0.3));
+        paste6(cv, r, x, y, a, len, wid * in5(r, 0.75, 1.1), c, warm, shade, 1, u);
+      }
+    }
+
+    // linia omului. Liniile deschise (tulpini, raze) primesc întâi o dungă de culoare, din tușe scurte; apoi linia însăși,
+    // pictată din bucăți care îi urmează drumul întocmai, fiecare cu grosimea și nuanța ei, ca trasă cu o pensulă subțire.
+    const lineAlt = blend(line, turn6(ground, 0, 1.2, 1.5), 0.3), under = tone6(blend(vivid6(acc5(pal, 4)), warm, 0.1), 0.52);
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i];
+      if (s.closed || s.dot || s.depth % 2 === 1) continue;
+      const k = s.len < 110 * u ? 0.7 : 1, step = 15 * k * u;
+      let acc = step * 0.5;
+      for (let q = 1; q < s.pts.length; q++) {
+        let a = s.pts[q - 1];
+        const b = s.pts[q], dir = Math.atan2(b.y - a.y, b.x - a.x);
+        let d = dist5(a, b);
+        while (d > 0 && acc + d >= step) {
+          const t = (step - acc) / d;
+          a = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+          d = dist5(a, b); acc = 0;
+          const c = blend(under, r.nextFloat() < 0.5 ? warm : shade, in5(r, 0, 0.2));
+          paste6(cv, r, a.x + in5(r, -2, 2) * u, a.y + in5(r, -2, 2) * u, dir + in5(r, -0.12, 0.12), in5(r, 24, 34) * k * u, in5(r, 19, 25) * k * u, c, warm, shade, 0.9, u);
+        }
+        acc += d;
+      }
+    }
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i], over = s.depth % 2 === 1;
+      if (s.dot) {
+        const cen = centroid5(s.pts);
+        // un punct: pe o formă plină, închis ca linia; pe fond, un strop de vopsea deschisă, cu umbră și cu margine
+        if (!over) { fill.color = a5(shade, 0.4); cv.drawCircle(cen.x + 2.5 * u, cen.y + 3.5 * u, 12.5 * u, fill); fill.color = line; cv.drawCircle(cen.x, cen.y, 12.5 * u, fill); }
+        fill.color = over ? line : second[0]; cv.drawCircle(cen.x, cen.y, 9.5 * u, fill);
+        fill.color = a5(over ? blend(line, warm, 0.6) : warm, over ? 0.45 : 0.7); cv.drawCircle(cen.x - 2.6 * u, cen.y - 3.2 * u, 2.8 * u, fill);
+        continue;
+      }
+      strokePts5(cv, s.pts, 0, 0, line, (over ? 5 : 6) * u);
+      let piece = [s.pts[0]], run = 0, want = in5(r, 26, 60) * u;
+      for (let q = 1; q < s.pts.length; q++) {
+        piece.push(s.pts[q]);
+        run += dist5(s.pts[q], s.pts[q - 1]);
+        if (run < want && q < s.pts.length - 1) continue;
+        const c = blend(line, lineAlt, in5(r, 0, 1)), wd = in5(r, over ? 5.5 : 6.5, over ? 8.5 : 10.5) * u;
+        strokePts5(cv, piece, in5(r, -0.9, 0.9) * u, in5(r, -0.9, 0.9) * u, c, wd);
+        piece = [s.pts[q]]; run = 0; want = in5(r, 26, 60) * u;
+      }
+    }
+
+    // țesătura pânzei și umbra de la margini
+    fill.color = a5(BLACK, 0.03);
+    for (let y = full.top; y < full.bottom; y += 8 * u) cv.drawRect(full.left, y, full.right, y + 1.5 * u, fill);
+    fill.color = a5(rgb(0xFF, 0xF0, 0xD2), 0.022);
+    for (let x = full.left; x < full.right; x += 8 * u) cv.drawRect(x, full.top, x + 1.5 * u, full.bottom, fill);
+    for (let i = 0; i < 10; i++) {
+      const inset = (i * 11 - 30) * u;
+      stroke.color = a5(rgb(10, 6, 2), 0.04 - i * 0.003); stroke.width = 70 * u;
+      cv.drawRect(full.left + inset, full.top + inset, full.right - inset, full.bottom - inset, stroke);
+    }
+    // o baghetă aurită la marginea pânzei
+    stroke.color = rgb(0x8C, 0x6A, 0x2C); stroke.width = 7 * u;
+    cv.drawRect(area.left + 3.5 * u, area.top + 3.5 * u, area.right - 3.5 * u, area.bottom - 3.5 * u, stroke);
+    stroke.color = a5(rgb(0xE8, 0xCF, 0x8E), 0.85); stroke.width = 1.6 * u;
+    cv.drawRect(area.left + 2.2 * u, area.top + 2.2 * u, area.right - 2.2 * u, area.bottom - 2.2 * u, stroke);
+    stroke.color = a5(rgb(0x4A, 0x36, 0x12), 0.9); stroke.width = 1.4 * u;
+    cv.drawRect(area.left + 7.6 * u, area.top + 7.6 * u, area.right - 7.6 * u, area.bottom - 7.6 * u, stroke);
+  }
+
   /** Paleta după care se scriu semnătura și semnul rarității: hârtia e a felului, nu a paletei. */
-  function stylePal(pal, style) {
+  function stylePal(pal, style, gen) {
     if (style === WATERCOLOR) return new Palette(pal.name, waterPaper(pal), pal.dark ? pal.background : pal.stem, pal.ramp, pal.tip, false, pal.register);
-    if (style === OIL) return new Palette(pal.name, oilGround(pal), pal.stem, pal.ramp, rgb(0xE8, 0xCF, 0x8E), true, pal.register);
+    if (style === OIL) return new Palette(pal.name, gen >= 6 ? oilGround6(pal) : oilGround(pal), pal.stem, pal.ramp, rgb(0xE8, 0xCF, 0x8E), true, pal.register);
     return pal;
   }
 
-  /** Tabloul din generația 5 care păstrează desenul. area = tabloul; full = până unde se întinde hârtia (aceeași, în afară de fundalul telefonului). */
+  /** Tabloul care păstrează desenul (de la generația 5; din generația 6, uleiul e cel nou). area = tabloul; full = până unde se întinde hârtia (aceeași, în afară de fundalul telefonului). */
   function paintStyle(cv, area, full, dp, pl, p, style, rd) {
     const u = dp / 3, placed = place5(rd, area), r = new Random(long(p.seed * 59n + 23n));
     if (style === FAITHFUL) { background(cv, area, dp, pl.r, pl.pal, pl.texture); paintFaithful(cv, area, u, r, pl.pal, placed.shapes); }
     else if (style === WATERCOLOR) paintWatercolor(cv, area, full, u, r, pl.pal, placed.shapes);
+    else if (p.gen >= 6) paintOil6(cv, area, full, u, r, pl.pal, placed.shapes);
     else paintOil(cv, area, full, u, r, pl.pal, placed.shapes);
     return placed;
   }
@@ -2297,7 +2461,7 @@
     cv.clipRect(inner.left, inner.top, inner.right, inner.bottom);
     // generația 5: Seva alege, din gest și din sămânță, dacă tabloul păstrează desenul
     const rd = p.gen >= 5 ? read5(p.strokes) : null, style = rd ? styleOf5(p, rd) : TODAY;
-    const spal = stylePal(pal, style);
+    const spal = stylePal(pal, style, p.gen);
     if (style !== TODAY) paintStyle(cv, inner, inner, dp, pl, p, style, rd);
     else background(cv, inner, dp, r, pal, pl.texture);
 
@@ -2778,7 +2942,7 @@
 
   // ------------------------------------------------------------------ codul unui dar (Codec.kt)
 
-  const CODE_VERSION = 7, GEN = 5;
+  const CODE_VERSION = 7, GEN = 6;
 
   /**
    * Coala: orice tablou se compune mereu la aceeași mărime (ca în aplicație, Composer.SHEET_*), apoi doar se mărește sau
