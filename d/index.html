@@ -85,11 +85,13 @@
   <p id="update" class="muted" hidden></p>
   <p id="foot" class="muted" hidden></p>
 </main>
-<script src="seva.js?v=17"></script>
+<script src="seva.js?v=18"></script>
 <script>
 (function () {
   "use strict";
-  var lang = /^ro\b/i.test(navigator.language || "ro") ? "ro" : "en";
+  // limba telefonului, dacă pagina o știe; altfel engleza
+  var lang = String(navigator.language || "ro").slice(0, 2).toLowerCase();
+  if (["ro", "en", "it", "es"].indexOf(lang) < 0) lang = "en";
   var T = {
     ro: {
       title: "Un tablou pentru tine", envFrom: "de la %s", envOpen: "atinge ca să-l deschizi", secret: "TOP SECRET",
@@ -132,6 +134,48 @@
       arrived: "%d characters of the link's code arrived.",
       noneHead: "Gifted pieces open here", none: "Seva makes pictures from the gesture of your hand. Some you keep, some you give away.",
       failed: "The piece could not be drawn in this browser."
+    },
+    it: {
+      title: "Un quadro per te", envFrom: "da parte di %s", envOpen: "tocca per aprirlo", secret: "TOP SECRET",
+      wish: ["", "Buon compleanno!", "Buon Natale!"], stamp: ["", "BUON COMPLEANNO", "BUON NATALE"],
+      hint: "Tocca la busta per aprirla", envLabel: "Apri la busta", from: "da %s",
+      turn: "Tocca il quadro per girarlo", cardLabel: "Gira il quadro",
+      back: "Sul retro è scritto un pensiero.", backSecret: "Sul retro c'è un pensiero top secret. Si legge solo in Seva.", backBurned: "Sul retro c'era un pensiero top secret.",
+      open: "Apri in Seva", play: "Seva su Google Play",
+      android: "In Seva, il quadro entra nella tua collezione. Se non hai l'app, il pulsante ti porta su Google Play.",
+      after: "Dopo aver installato Seva, torna al messaggio e tocca di nuovo la busta: solo allora il quadro entra nella tua collezione.",
+      update: "Hai già Seva e il quadro non si apre nell'app? Aggiornala da Google Play, poi riapri il link.",
+      ios: "Su iPhone, per ora Seva funziona nel browser: il quadro entra nella tua collezione proprio qui, in Safari.", iosStay: " Il tuo quadro resta anche a questo link.",
+      iosPlain: "Su iPhone, per ora Seva funziona nel browser.", keepHere: "Mettilo nella tua collezione", openHere: "Apri Seva",
+      other: "Sul telefono, il quadro può entrare nella tua collezione da Seva.",
+      foot: "Il quadro rinasce dai suoi parametri, proprio qui, nel tuo browser. Niente viene inviato da nessuna parte.",
+      newer: "Questo quadro è fatto con una Seva più recente della pagina, che non sa ancora disegnarlo.", newerApp: " Si apre nell'app.",
+      invalidHead: "Il link è arrivato tagliato", invalid: "Se l'hai ricevuto su WhatsApp, il messaggio è lungo e il link si vede solo a metà. Tocca prima «Leggi tutto» (Read more) sotto il messaggio, poi tocca di nuovo il link.",
+      tooLong: "Questo quadro ha moltissime linee, e il suo link è troppo lungo per un messaggio WhatsApp su iPhone, che ne mostra solo una parte. I quadri fatti con Seva d'ora in poi ci stanno sempre.",
+      arrived: "Del codice del link sono arrivati %d caratteri.",
+      noneHead: "Qui si aprono i quadri regalati", none: "Seva crea quadri dal gesto della tua mano. Alcuni li conservi, altri li regali.",
+      failed: "Non è stato possibile disegnare il quadro in questo browser."
+    },
+    es: {
+      title: "Un cuadro para ti", envFrom: "de parte de %s", envOpen: "toca para abrirlo", secret: "TOP SECRET",
+      wish: ["", "¡Feliz cumpleaños!", "¡Feliz Navidad!"], stamp: ["", "FELIZ CUMPLEAÑOS", "FELIZ NAVIDAD"],
+      hint: "Toca el sobre para abrirlo", envLabel: "Abrir el sobre", from: "de %s",
+      turn: "Toca el cuadro para girarlo", cardLabel: "Girar el cuadro",
+      back: "En el reverso hay unas palabras escritas.", backSecret: "En el reverso hay un mensaje top secret. Solo se lee en Seva.", backBurned: "En el reverso hubo un mensaje top secret.",
+      open: "Abrir en Seva", play: "Seva en Google Play",
+      android: "En Seva, el cuadro entra en tu colección. Si no tienes la aplicación, el botón te lleva a Google Play.",
+      after: "Después de instalar Seva, vuelve al mensaje y toca otra vez el sobre: solo entonces el cuadro entra en tu colección.",
+      update: "¿Ya tienes Seva y el cuadro no se abre en ella? Actualízala desde Google Play y vuelve a abrir el enlace.",
+      ios: "En iPhone, por ahora Seva funciona en el navegador: el cuadro entra en tu colección aquí mismo, en Safari.", iosStay: " Tu cuadro también se queda en este enlace.",
+      iosPlain: "En iPhone, por ahora Seva funciona en el navegador.", keepHere: "Ponlo en tu colección", openHere: "Abrir Seva",
+      other: "En el teléfono, el cuadro puede entrar en tu colección desde Seva.",
+      foot: "El cuadro renace de sus parámetros, aquí mismo, en tu navegador. No se envía nada a ningún sitio.",
+      newer: "Este cuadro está hecho con una Seva más nueva que la página, que todavía no sabe dibujarlo.", newerApp: " Se abre en la aplicación.",
+      invalidHead: "El enlace ha llegado cortado", invalid: "Si lo recibiste por WhatsApp, el mensaje es largo y el enlace solo se ve a medias. Toca primero «Leer más» (Read more) debajo del mensaje y luego vuelve a tocar el enlace.",
+      tooLong: "Este cuadro tiene muchísimas líneas, y su enlace es demasiado largo para un mensaje de WhatsApp en iPhone, que solo muestra una parte. Los cuadros hechos con Seva a partir de ahora siempre caben.",
+      arrived: "Del código del enlace han llegado %d caracteres.",
+      noneHead: "Aquí se abren los cuadros regalados", none: "Seva hace cuadros a partir del gesto de tu mano. Unos los guardas, otros los regalas.",
+      failed: "No se pudo dibujar el cuadro en este navegador."
     }
   }[lang];
   document.documentElement.lang = lang;

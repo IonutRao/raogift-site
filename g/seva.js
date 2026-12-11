@@ -3097,7 +3097,8 @@
    * (câte fire de granulație are hârtia), iar un număr diferit de alegeri mută tot ce se trage la sorți după ele.
    */
   const SHEET = { w: 1080, h: 1800, dp: 3 };
-  const TIER_NAMES = { ro: [null, "Piesă rară", "Piesă de colecție", "Seva de aur"], en: [null, "Rare piece", "Collector's piece", "Golden Seva"] };
+  const TIER_NAMES = { ro: [null, "Piesă rară", "Piesă de colecție", "Seva de aur"], en: [null, "Rare piece", "Collector's piece", "Golden Seva"],
+    it: [null, "Pezzo raro", "Pezzo da collezione", "Seva d'oro"], es: [null, "Pieza rara", "Pieza de colección", "Seva de oro"] };
 
   /**
    * Din codul de după # al unui link: tabloul, cu tot ce poartă. Întoarce null dacă nu e un cod de Seva.
