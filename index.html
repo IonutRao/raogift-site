@@ -16,13 +16,13 @@
 </head>
 <body>
 <h1>Seva</h1>
-<p>O carte poștală vie. Desenezi cu degetul una sau mai multe forme, iar din ele se naște un tablou unic: nicio imagine nu se repetă. O păstrezi în colecția ta sau o dăruiești cuiva: pleacă într-un plic închis, iar cine o primește o deschide în Seva și o adaugă în colecția lui.</p>
-<p>Aplicația nu cere nicio permisiune, nu are nevoie de internet și nu are cont.</p>
+<p id="t-what">O carte poștală vie. Desenezi cu degetul una sau mai multe forme, iar din ele se naște un tablou unic: nicio imagine nu se repetă. O păstrezi în colecția ta sau o dăruiești cuiva: pleacă într-un plic închis, iar cine o primește o deschide în Seva și o adaugă în colecția lui.</p>
+<p id="t-trust">Aplicația nu cere nicio permisiune, nu are nevoie de internet și nu are cont.</p>
 <div id="buttons">
 <a class="btn" id="b-play" href="https://play.google.com/store/apps/details?id=ro.ovidiu.seva&amp;referrer=utm_source%3Dacasa%26utm_medium%3Dsevarao%26utm_campaign%3Dacasa">Instalează din Google Play</a>
 <a class="btn alt" id="b-ios" href="app/">Deschide pe iPhone</a>
 </div>
-<p class="muted" style="margin-top:16px">Pe Android, Seva se instalează din Google Play. Pe iPhone nu e nimic de instalat: se deschide direct în Safari, la <a href="app/">sevarao.com/app</a>, și face aceleași lucruri.</p>
+<p class="muted" id="t-note" style="margin-top:16px">Pe Android, Seva se instalează din Google Play. Pe iPhone nu e nimic de instalat: se deschide direct în Safari, la <a href="app/">sevarao.com/app</a>, și face aceleași lucruri.</p>
 <script>
 // pe iPhone și iPad, butonul lor vine primul; pe Android butonul de iPhone nu apare (pagina /app l-ar trimite oricum înapoi la Google Play)
 (function () {
@@ -34,6 +34,61 @@
   play.parentNode.insertBefore(app, play);
 })();
 </script>
-<p class="muted" style="margin-top:28px"><a href="politica.html">Politica de confidențialitate</a> · Contact: ionutrao@gmail.com</p>
+<p class="muted" style="margin-top:28px"><a id="t-policy" href="politica.html">Politica de confidențialitate</a> · <span id="t-contact">Contact:</span> ionutrao@gmail.com</p>
+<p class="muted" id="langs"></p>
+<script>
+// Limba paginii: cea cerută în adresă (?l=it), altfel a telefonului, dacă pagina o știe; altfel engleza.
+// Textul românesc e scris în pagină; celelalte limbi îl înlocuiesc de aici.
+(function () {
+  var NAMES = [["ro", "Română"], ["en", "English"], ["it", "Italiano"], ["es", "Español"]];
+  var T = {
+    en: {
+      title: "Seva: pictures born from your gesture",
+      what: "A living postcard. You draw one or more shapes with your finger, and a unique piece grows from them: no image ever repeats. You keep it in your collection or give it to someone: it travels in a sealed envelope, and whoever receives it opens it in Seva and adds it to their collection.",
+      trust: "The app asks for no permissions, needs no internet and has no account.",
+      play: "Install from Google Play", ios: "Open on iPhone",
+      note: "On Android, Seva is installed from Google Play. On iPhone there is nothing to install: it opens right in Safari, at <a href=\"app/\">sevarao.com/app</a>, and does the same things.",
+      policy: "Privacy policy", contact: "Contact:"
+    },
+    it: {
+      title: "Seva: quadri che nascono dal tuo gesto",
+      what: "Una cartolina viva. Disegni con il dito una o più forme, e da esse nasce un quadro unico: nessuna immagine si ripete. Lo conservi nella tua collezione o lo regali a qualcuno: parte in una busta chiusa, e chi lo riceve lo apre in Seva e lo aggiunge alla sua collezione.",
+      trust: "L'app non chiede nessuna autorizzazione, non ha bisogno di internet e non ha account.",
+      play: "Installa da Google Play", ios: "Apri su iPhone",
+      note: "Su Android, Seva si installa da Google Play. Su iPhone non c'è niente da installare: si apre direttamente in Safari, su <a href=\"app/\">sevarao.com/app</a>, e fa le stesse cose.",
+      policy: "Informativa sulla privacy", contact: "Contatto:"
+    },
+    es: {
+      title: "Seva: cuadros que nacen de tu gesto",
+      what: "Una postal viva. Dibujas con el dedo una o varias formas, y de ellas nace un cuadro único: ninguna imagen se repite. Lo guardas en tu colección o se lo regalas a alguien: viaja en un sobre cerrado, y quien lo recibe lo abre en Seva y lo añade a su colección.",
+      trust: "La aplicación no pide ningún permiso, no necesita internet y no tiene cuenta.",
+      play: "Instalar desde Google Play", ios: "Abrir en iPhone",
+      note: "En Android, Seva se instala desde Google Play. En iPhone no hay nada que instalar: se abre directamente en Safari, en <a href=\"app/\">sevarao.com/app</a>, y hace lo mismo.",
+      policy: "Política de privacidad", contact: "Contacto:"
+    }
+  };
+  function known(tag) { return NAMES.some(function (l) { return l[0] === tag; }); }
+  var asked = (/[?&]l=([a-z]{2})\b/.exec(location.search) || [])[1];
+  var lang = known(asked) ? asked : String(navigator.language || "ro").slice(0, 2).toLowerCase();
+  if (!known(lang)) lang = "en";
+  var $ = function (id) { return document.getElementById(id); }, t = T[lang];
+  if (t) {
+    document.documentElement.lang = lang; document.title = t.title;
+    $("t-what").textContent = t.what; $("t-trust").textContent = t.trust;
+    $("b-play").textContent = t.play; $("b-ios").textContent = t.ios;
+    $("t-note").innerHTML = t.note; $("t-policy").textContent = t.policy; $("t-contact").textContent = t.contact;
+  }
+  if (known(asked)) $("t-policy").href = "politica.html?l=" + lang;
+  // rândul de limbi: cea de acum e text simplu, celelalte sunt legături
+  var row = $("langs");
+  NAMES.forEach(function (l, i) {
+    if (i) row.appendChild(document.createTextNode(" · "));
+    var e = document.createElement(l[0] === lang ? "span" : "a");
+    e.textContent = l[1]; e.lang = l[0];
+    if (l[0] !== lang) e.href = "?l=" + l[0];
+    row.appendChild(e);
+  });
+})();
+</script>
 </body>
 </html>
