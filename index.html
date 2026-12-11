@@ -10,14 +10,29 @@
   h1 { font-size: 26px; } h2 { font-size: 18px; margin-top: 28px; }
   a { color:#F1C27D; }
   .muted { color:#8A90A3; font-size: 14px; }
-  .btn { display:inline-block; background:#F2EFE6; color:#141318; padding: 12px 22px; border-radius: 24px; text-decoration:none; font-weight:500; margin-top: 12px; }
+  .btn { display:inline-block; background:#F2EFE6; color:#141318; border:1px solid #F2EFE6; padding: 12px 22px; border-radius: 24px; text-decoration:none; font-weight:500; margin: 12px 10px 0 0; }
+  .btn.alt { background:transparent; color:#F2EFE6; border-color:#5F5D6B; }
 </style>
 </head>
 <body>
 <h1>Seva</h1>
 <p>O carte poștală vie. Desenezi cu degetul una sau mai multe forme, iar din ele se naște un tablou unic: nicio imagine nu se repetă. O păstrezi în colecția ta sau o dăruiești cuiva: pleacă într-un plic închis, iar cine o primește o deschide în Seva și o adaugă în colecția lui.</p>
 <p>Aplicația nu cere nicio permisiune, nu are nevoie de internet și nu are cont.</p>
-<a class="btn" href="https://play.google.com/store/apps/details?id=ro.ovidiu.seva&amp;referrer=utm_source%3Dacasa%26utm_medium%3Dsevarao%26utm_campaign%3Dacasa">Instalează din Google Play</a>
+<div id="buttons">
+<a class="btn" id="b-play" href="https://play.google.com/store/apps/details?id=ro.ovidiu.seva&amp;referrer=utm_source%3Dacasa%26utm_medium%3Dsevarao%26utm_campaign%3Dacasa">Instalează din Google Play</a>
+<a class="btn alt" id="b-ios" href="app/">Deschide pe iPhone</a>
+</div>
+<p class="muted" style="margin-top:16px">Pe Android, Seva se instalează din Google Play. Pe iPhone nu e nimic de instalat: se deschide direct în Safari, la <a href="app/">sevarao.com/app</a>, și face aceleași lucruri.</p>
+<script>
+// pe iPhone și iPad, butonul lor vine primul
+(function () {
+  var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!ios) return;
+  var play = document.getElementById("b-play"), app = document.getElementById("b-ios");
+  play.className = "btn alt"; app.className = "btn";
+  play.parentNode.insertBefore(app, play);
+})();
+</script>
 <p class="muted" style="margin-top:28px"><a href="politica.html">Politica de confidențialitate</a> · Contact: ionutrao@gmail.com</p>
 </body>
 </html>
