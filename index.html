@@ -24,11 +24,12 @@
 </div>
 <p class="muted" style="margin-top:16px">Pe Android, Seva se instalează din Google Play. Pe iPhone nu e nimic de instalat: se deschide direct în Safari, la <a href="app/">sevarao.com/app</a>, și face aceleași lucruri.</p>
 <script>
-// pe iPhone și iPad, butonul lor vine primul
+// pe iPhone și iPad, butonul lor vine primul; pe Android butonul de iPhone nu apare (pagina /app l-ar trimite oricum înapoi la Google Play)
 (function () {
   var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (!ios) return;
   var play = document.getElementById("b-play"), app = document.getElementById("b-ios");
+  if (!ios && /Android/.test(ua)) { app.style.display = "none"; return; }
+  if (!ios) return;
   play.className = "btn alt"; app.className = "btn";
   play.parentNode.insertBefore(app, play);
 })();
