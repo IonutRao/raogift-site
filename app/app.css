@@ -202,3 +202,22 @@ body[data-view="about"] #v-about { display:flex; }
 #gate h2 { margin:0 0 12px; color:var(--cream); font-weight:400; font-size:22px; }
 #gate p { margin:0 0 28px; max-width:340px; color:var(--pale); font-size:16px; line-height:1.5; }
 #gate .btn { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; margin:0; }
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Stilul „ramă de aur cu semne”, ca în aplicația de Android de la 1.14 (Ui.kt): butonul principal e aurit, celelalte
+   au contur auriu fin, iar înaintea textului stă un mic semn desenat. Regulile de aici le întrec pe cele de mai sus. */
+:root { --gold: linear-gradient(180deg, #F7E9C3 0%, #EBD293 52%, #D8B766 100%); --gold-down: linear-gradient(180deg, #EBDCB2 0%, #DCC07E 52%, #C6A555 100%);
+        --gold-edge:#B8923E; --gold-ink:#2A1F0C; --gold-line:#8C7846; --gold-text:#EBD9A8; --gold-veil:rgba(216,183,102,.05); --gold-press:rgba(216,183,102,.22); }
+.sign { flex:0 0 auto; width:1.05em; height:1.05em; margin-right:.42em; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.btn, .pill { display:inline-flex; align-items:center; justify-content:center; }
+.btn { background:var(--gold); color:var(--gold-ink); border:1px solid var(--gold-edge); }
+.btn:active { background:var(--gold-down); }
+.btn.soft { background:var(--gold-veil); color:var(--gold-text); border:1.2px solid var(--gold-line); }
+.btn.soft:active { background:var(--gold-press); }
+.btn.third { padding:0 6px; }
+.pill, .answer { background:var(--gold-veil); color:var(--gold-text); border-color:#7A6A40; }
+.pill:active, .answer:active { background:var(--gold-press); }
+.tab { background:var(--gold-veil); color:var(--gold-text); border-color:var(--gold-line); }
+.tab.on { background:var(--gold); color:var(--gold-ink); border-color:var(--gold-edge); }
+.chip { background:var(--gold-veil); color:var(--gold-text); border:1.2px solid var(--gold-line); }
+.chip.on { background:var(--gold); color:var(--gold-ink); border-color:var(--gold-edge); }

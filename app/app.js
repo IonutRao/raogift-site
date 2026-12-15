@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "24";
+  var BUILD = "25";
   // limbile paginii, cu numele lor, în ordinea în care apar la alegere
   var LANGS = [["ro", "Română"], ["en", "English"], ["it", "Italiano"], ["es", "Español"]];
   function knownLang(tag) { return LANGS.some(function (l) { return l[0] === tag; }); }
@@ -559,6 +559,53 @@
   document.documentElement.lang = lang;
 
   var $ = function (id) { return document.getElementById(id); };
+
+  // ================================================================ semnele butoanelor (Ui.kt: sign, label, fitRow)
+  // Aceleași semne ca în aplicația de Android, desenate cu linii într-un pătrat de 16 pe 16.
+  var SIGNS = {
+    spark: '<path d="M8 1.5L9.5 6.4 14.4 8 9.5 9.6 8 14.5 6.5 9.6 1.6 8 6.5 6.4z"/>',
+    undo: '<path d="M3 6.5h6.2a3.6 3.6 0 0 1 0 7.2H6"/><path d="M5.6 3.8L3 6.5l2.6 2.7"/>',
+    frame: '<rect x="2" y="1.8" width="12" height="12.4" rx="1.2"/><rect x="5" y="4.8" width="6" height="6.4"/>',
+    swap: '<path d="M2.5 5.5h10M10 3l2.5 2.5L10 8"/><path d="M13.5 10.5h-10M6 8l-2.5 2.5L6 13"/>',
+    pen: '<path d="M10.8 2.4l2.8 2.8 -7.9 7.9 -3.4 0.6 0.6 -3.4z"/><path d="M9.3 3.9l2.8 2.8"/>',
+    mail: '<rect x="1.8" y="3.2" width="12.4" height="9.6" rx="1.2"/><path d="M2.2 4l5.8 4.6L13.8 4"/>',
+    info: '<circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4"/><path d="M8 4.8v0.2"/>',
+    cal: '<rect x="2" y="3" width="12" height="11" rx="1.4"/><path d="M2 6.4h12M5.2 1.6v2.6M10.8 1.6v2.6"/>',
+    grid: '<rect x="2" y="2" width="5" height="5" rx=".8"/><rect x="9" y="2" width="5" height="5" rx=".8"/><rect x="2" y="9" width="5" height="5" rx=".8"/><rect x="9" y="9" width="5" height="5" rx=".8"/>',
+    back: '<path d="M13 8H3.2M7 4L3 8l4 4"/>',
+    plus: '<path d="M8 3v10M3 8h10"/>',
+    trash: '<path d="M3 4.5h10M4.4 4.5l0.7 9.1h5.8l0.7 -9.1M6.3 4.5V2.6h3.4v1.9"/>'
+  };
+  /** Pune textul unui buton, cu semnul lui în față ("" = fără semn). Butonul își ține minte semnul și textul, ca rândul lui să poată renunța la semne și să le ia înapoi. */
+  function label(b, name, text) {
+    b._sign = name; b._text = text;
+    b.textContent = "";
+    if (name) b.insertAdjacentHTML("afterbegin", '<svg class="sign" viewBox="0 0 16 16" aria-hidden="true">' + SIGNS[name] + "</svg>");
+    b.appendChild(document.createTextNode(text));
+  }
+  var measurer = document.createElement("canvas").getContext("2d");
+  /** De câtă lățime are nevoie conținutul unui buton la mărimea dată: semnul, spațiul de după el și textul (cu spațierea literelor). */
+  function need(b, px, signs) {
+    measurer.font = px + 'px Georgia, "Times New Roman", serif';
+    return measurer.measureText(b._text).width + 0.03 * px * b._text.length + (signs && b._sign ? px * 1.47 : 0);
+  }
+  function dress(b, px, signs) {
+    b.style.fontSize = px + "px";
+    var want = !!(signs && b._sign), has = !!b.querySelector("svg");
+    if (want !== has) { var keep = b._sign; label(b, want ? keep : "", b._text); b._sign = keep; }
+  }
+  /**
+   * Butoanele care își împart un rând primesc aceeași mărime de text: cea mai mare la care încap toate, cu semnele lor.
+   * Cititul trece înaintea semnelor: dacă semnele ar coborî textul sub 13px, rândul rămâne fără ele (ca Ui.fitRow).
+   */
+  function fitRow(list, max) {
+    var room = Math.min(220, (window.innerWidth - 32) / list.length - 10) - 14, px;
+    function fits(size, signs) { return list.every(function (b) { return need(b, size, signs) <= room; }); }
+    function set(size, signs) { list.forEach(function (b) { dress(b, size, signs); }); }
+    for (px = max; px >= 13; px -= 0.5) if (fits(px, true)) return set(px, true);
+    for (px = max; px >= 11; px -= 0.5) if (fits(px, false)) return set(px, false);
+    set(11, false);
+  }
   var BG = "#141318";
   // Generația cu care se nasc tablourile făcute aici: 5 (desen păstrat, acuarelă, ulei), de la 1 dec. 2026, când Android 1.4
   // (prima care o înțelege) a fost trimisă în Google Play. Un dar de aici, ajuns pe un Android mai vechi, cere actualizarea aplicației.
@@ -1030,9 +1077,28 @@
 
   var stage = $("stage"), board = $("board"), hint = $("hint");
   var btn = { clear: $("clear"), compose: $("compose"), keep: $("keep"), another: $("another"), again: $("again"), backBoard: $("back-board"), give: $("give") };
-  btn.clear.textContent = T.clear; btn.compose.textContent = T.compose; btn.keep.textContent = T.keep;
-  btn.another.textContent = T.another; btn.again.textContent = T.again; btn.backBoard.textContent = T.backToBoard; btn.give.textContent = T.gift;
-  $("to-collection").textContent = T.collection;
+  label(btn.clear, "undo", T.clear); label(btn.compose, "spark", T.compose); label(btn.keep, "frame", T.keep);
+  label(btn.another, "swap", T.another); label(btn.again, "pen", T.again); label(btn.backBoard, "back", T.backToBoard); label(btn.give, "mail", T.gift);
+  label($("to-collection"), "grid", T.collection);
+  /**
+   * Butoanele planșei își potrivesc textul după lățimea ecranului. „Reia” și „Compune” stau de obicei la lățimea lor, la
+   * mijloc; dacă într-o limbă nu încap amândouă, își împart rândul ca celelalte.
+   */
+  function fitBoard() {
+    var pair = [btn.clear, btn.compose];
+    var wide = pair.reduce(function (sum, b) { return sum + Math.max(124, need(b, 17, true) + 54) + 16; }, 0) > window.innerWidth - 32;
+    pair.forEach(function (b) { b.classList.toggle("third", wide); if (!wide) dress(b, 17, true); });
+    if (wide) fitRow(pair, 17);
+    fitRow([btn.keep, btn.another, btn.again], 15);
+    fitRow([btn.backBoard, btn.give], 15);
+    // sus: dacă pastilele cu semne ar atinge numele din mijloc, rămân doar cuvintele
+    var about = $("to-about"), coll = $("to-collection"), brand = document.querySelector("#v-board .brand");
+    if (about._text && brand && brand.getBoundingClientRect().width > 0) {
+      [about, coll].forEach(function (b) { dress(b, 15, true); });
+      var m = brand.getBoundingClientRect();
+      if (about.getBoundingClientRect().right + 6 > m.left || coll.getBoundingClientRect().left - 6 < m.right) [about, coll].forEach(function (b) { dress(b, 15, false); });
+    }
+  }
 
   var strokes = [];            // formele desenate: { points: [{x, y}], times: [ms] }, în coordonatele cărții
   var current = null;          // forma care se desenează acum
@@ -1209,7 +1275,9 @@
     var tier = locked && piece ? Seva.tierOf(piece.seed) : 0;
     // un tablou păstrat e deja în colecție: se spune limpede. Doar când colecția zilei era plină mai e ceva de hotărât.
     var full = locked && loose && !Plan.canKeep();
-    btn.backBoard.textContent = locked && loose ? T.toCollection : T.backToBoard;
+    label(btn.backBoard, locked && loose ? "frame" : "back", locked && loose ? T.toCollection : T.backToBoard);
+    label(btn.give, "mail", T.gift);
+    fitRow([btn.backBoard, btn.give], 15);
     btn.backBoard.classList.toggle("dim", full);
     var choice = full ? T.choiceFull : loose ? T.choiceLoose : T.choiceKept;
     hint.textContent = rv ? T.rareFound : locked ? choice.replace("%s", T.tiers[tier] || T.tier0) : composed ? T.hintComposed : (n === 0 ? "\u00a0" : T.hintMore);
@@ -1782,7 +1850,9 @@
   var viewStage = $("view-stage"), vcard = $("vcard"), view = $("view"), viewBack = $("view-back-face"), viewAt = 0;
   var viewFrom = $("view-from"), viewTurn = $("view-turn"), viewReply = $("view-reply");
   viewReply.textContent = T.reply;
-  $("view-back").textContent = T.back; $("view-delete").textContent = T.del; $("view-give").textContent = T.gift;
+  label($("view-back"), "back", T.back); label($("view-delete"), "trash", T.del); label($("view-give"), "mail", T.gift);
+  function fitViewer() { fitRow([$("view-back"), $("view-give"), $("view-delete")], 15); }
+  fitViewer();
   viewTurn.textContent = T.turnOver;
   var sheetB = mk(S.w, S.h);       // coala spatelui
   var backBase = null;             // spatele desenat, la mărimea cărții; null dacă tabloul nu are spate
@@ -2142,7 +2212,8 @@
   // App Store), nici sunete deocamdată; textele spun doar ce e adevărat aici.
 
   var aboutBox = $("about"), aboutStatus = null, aboutSign = null, aboutTaste = null, aboutSafe = null;
-  $("to-about").textContent = T.about;
+  label($("to-about"), "info", T.about);
+  fitBoard();
   $("to-about").addEventListener("click", function () { go("about"); });
 
   function el(tag, cls, text) {
@@ -2752,7 +2823,7 @@
   if (window.ResizeObserver) {
     new ResizeObserver(layout).observe(stage);
     new ResizeObserver(function () { if (document.body.getAttribute("data-view") === "viewer") drawViewer(); }).observe(viewStage);
-  } else window.addEventListener("resize", function () { layout(); if (document.body.getAttribute("data-view") === "viewer") drawViewer(); });
+  } else window.addEventListener("resize", function () { fitBoard(); fitViewer(); layout(); if (document.body.getAttribute("data-view") === "viewer") drawViewer(); });
   window.addEventListener("orientationchange", function () { setTimeout(layout, 250); });
   paintBuild();
   // un tablou dezvăluit care își aștepta darul când pagina a fost închisă: alegerea se reia de unde a rămas
