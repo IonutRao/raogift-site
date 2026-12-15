@@ -221,3 +221,36 @@ body[data-view="about"] #v-about { display:flex; }
 .tab.on { background:var(--gold); color:var(--gold-ink); border-color:var(--gold-edge); }
 .chip { background:var(--gold-veil); color:var(--gold-text); border:1.2px solid var(--gold-line); }
 .chip.on { background:var(--gold); color:var(--gold-ink); border-color:var(--gold-edge); }
+
+/* ------------------------------------------------------------------------------------------------------------------
+   Zilele de ținut minte (ca Days.kt și DaysActivity.kt din aplicația de Android, 1.14). */
+/* rândul de sus al planșei: trei pastile care își împart egal spațiul rămas, deci nu se pot atinge */
+.top.three { justify-content:space-between; }
+.top.three .pill { position:relative; top:auto; flex:0 0 auto; }
+/* punctul de pe „Zile”, în zilele în care se ține ceva */
+#to-days.today::after { content:""; position:absolute; right:-2px; top:-3px; width:11px; height:11px; border-radius:50%; background:#F1C27D; border:1.5px solid var(--bg); box-sizing:border-box; }
+body[data-view="days"] #v-days { display:flex; }
+#days { padding: 14px 16px 44px; text-align:left; }
+#days > .pill { margin-bottom:14px; }
+#days h1 { margin: 4px 0 0; color:var(--cream); font-weight:400; font-size:26px; }
+#days .intro { margin: 8px 0 16px; color:var(--pale); font-size:15px; line-height:1.45; }
+#days .btn { margin: 0 0 20px; min-width:0; padding:0 26px; }
+#days .none { margin: 4px 0 0; color:var(--hint); font-size:15px; }
+.day { appearance:none; -webkit-appearance:none; font:inherit; display:flex; align-items:center; width:100%; margin: 0 0 10px; padding: 12px 16px; text-align:left;
+       border-radius:18px; background:#1C1B22; border:1.2px solid #33313A; cursor:pointer; touch-action:manipulation; }
+.day.today { background:#22212A; border-color:#F1C27D; }
+.day .what { flex:1 1 auto; min-width:0; display:block; }
+.day .name { display:block; color:var(--cream); font-size:17px; line-height:1.25; }
+.day .sub { display:block; margin-top:3px; color:var(--hint); font-size:14px; }
+.day .left { flex:0 0 auto; padding-left:12px; color:var(--pale); font-size:14px; white-space:nowrap; }
+.day.today .left { color:#F1C27D; }
+/* fereastra unei zile: două alegeri rotunde, apoi ziua și luna */
+#m-day { margin-bottom:16px; }
+#m-day .check span { border-radius:50%; }
+#m-day .check input:checked + span::after { left:5px; top:5px; width:8px; height:8px; border:0; border-radius:50%; background:var(--ink); transform:none; }
+.when { display:flex; gap:10px; margin-top:10px; }
+.when select { appearance:none; -webkit-appearance:none; font:inherit; font-size:17px; color:var(--cream); background:#26252D; border:1.2px solid var(--line); border-radius:12px;
+               height:46px; padding:0 14px; min-width:0; }
+#d-day { flex:0 0 78px; text-align:center; text-align-last:center; }
+#d-month { flex:1 1 auto; }
+.m-buttons #m-extra { margin: 0 auto 0 0; }

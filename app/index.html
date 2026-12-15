@@ -10,16 +10,17 @@
 <meta name="apple-mobile-web-app-title" content="Seva">
 <title>Seva</title>
 <!-- Seva pentru iPhone, varianta din browser: puntea până la aplicația din App Store, făcută pe codul paginii de dar (../g/seva.js). -->
-<link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="app.css?v=12">
 </head>
 <body data-view="board">
 
 <!-- planșa de desen -->
 <section id="v-board" class="view">
-  <header class="top">
-    <button id="to-about" class="pill left" type="button"></button>
-    <span class="brand">SEVA</span>
-    <button id="to-collection" class="pill right" type="button"></button>
+  <!-- Despre în stânga, Zile la mijloc, Colecția în dreapta, ca în aplicația de Android -->
+  <header class="top three">
+    <button id="to-about" class="pill" type="button"></button>
+    <button id="to-days" class="pill" type="button"></button>
+    <button id="to-collection" class="pill" type="button"></button>
   </header>
   <div id="stage" class="stage"><canvas id="board"></canvas></div>
   <footer class="bar">
@@ -51,6 +52,11 @@
     <div id="grid"></div>
     <div id="medals" hidden></div>
   </div>
+</section>
+
+<!-- zilele de ținut minte: zile de naștere și alte ocazii, notate de om -->
+<section id="v-days" class="view">
+  <div id="days" class="scroll"></div>
 </section>
 
 <!-- despre: cum funcționează, setările, încrederea -->
@@ -89,7 +95,14 @@
       <label class="check"><input id="g-birthday" type="checkbox"><span></span><b id="g-birthday-t"></b></label>
       <label class="check" id="g-christmas-row"><input id="g-christmas" type="checkbox"><span></span><b id="g-christmas-t"></b></label>
     </div>
+    <!-- o zi de ținut minte: felul ei, ziua și luna -->
+    <div id="m-day" hidden>
+      <label class="check"><input id="d-birthday" type="radio" name="d-kind"><span></span><b id="d-birthday-t"></b></label>
+      <label class="check"><input id="d-other" type="radio" name="d-kind"><span></span><b id="d-other-t"></b></label>
+      <div class="when"><select id="d-day"></select><select id="d-month"></select></div>
+    </div>
     <div class="m-buttons">
+      <button id="m-extra" class="btn soft" type="button" hidden></button>
       <button id="m-cancel" class="btn soft" type="button" hidden></button>
       <button id="m-ok" class="btn" type="button"></button>
     </div>
@@ -115,6 +128,6 @@
 <div id="toast" hidden></div>
 
 <script src="../g/seva.js?v=18"></script>
-<script src="app.js?v=25"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "25";
+  var BUILD = "26";
   // limbile paginii, cu numele lor, în ordinea în care apar la alegere
   var LANGS = [["ro", "Română"], ["en", "English"], ["it", "Italiano"], ["es", "Español"]];
   function knownLang(tag) { return LANGS.some(function (l) { return l[0] === tag; }); }
@@ -39,6 +39,12 @@
       homeTitle: "Seva pe ecranul principal",
       homeText: "Ai deschis Seva de pe ecranul principal. Aici colecția este separată de cea din Safari, iar darurile primite prin link se deschid în Safari și ajung în colecția de acolo.\n\nCa să ai o singură colecție, deschide Seva din Safari.",
       understood: "Am înțeles",
+      days: "Zile", daysTitle: "Zile de ținut minte",
+      daysIntro: "Notează zilele de naștere ale celor dragi și alte zile speciale. În ziua respectivă, Seva îți amintește când o deschizi. Zilele rămân doar pe telefonul tău, în memoria browserului.",
+      daysAdd: "Adaugă o zi", daysEmpty: "Nu ai notat încă nicio zi.", daysNameHint: "Nume sau ocazie", daysKindBirthday: "Zi de naștere", daysKindOther: "Altă ocazie",
+      daysSubBirthday: "zi de naștere · {1}", daysSave: "Salvează", daysEditTitle: "O zi de ținut minte", daysToday: "azi", daysTomorrow: "mâine",
+      daysTodayTitle: "Azi e o zi de ținut minte", daysLineBirthday: "{1} · zi de naștere",
+      daysIn: {"one": "peste {1} zi", "few": "peste {1} zile", "other": "peste {1} de zile"},
       remindTitle: "Colecția ta e doar pe acest telefon",
       remindText: "Tablourile tale stau în memoria browserului, iar Safari o poate goli dacă pagina nu e deschisă cam o săptămână. Exportă colecția ca fișier, ca să o poți aduce oricând înapoi.",
       remindNever: "Încă nu ai exportat-o niciodată.",
@@ -126,7 +132,7 @@
       aboutMoveTitle: "Colecția la adăpost",
       aboutMoveShort: "Aici colecția stă în memoria browserului, nu într-un cont. Exportă din când în când o copie, ca fișier.",
       aboutMove: "Colecția e un fișier mic de text (parametri, nu imagini). Aici ea stă în memoria browserului de pe acest telefon, iar Safari o poate goli dacă pagina nu e deschisă cam o săptămână. Exportă din când în când colecția: fișierul poate fi importat oricând înapoi, aici sau în aplicația Seva de pe alt telefon. Importul adaugă doar ce lipsește.",
-      aboutPrivacy: "Pagina nu cere nicio permisiune și nu are cont. Numele tău, colecția și preferințele învățate stau în memoria browserului, pe telefonul tău, și nu pleacă nicăieri. Colecția nu păstrează imagini, ci parametrii din care fiecare tablou renaște identic.",
+      aboutPrivacy: "Pagina nu cere nicio permisiune și nu are cont. Numele tău, colecția, zilele notate și preferințele învățate stau în memoria browserului, pe telefonul tău, și nu pleacă nicăieri. Colecția nu păstrează imagini, ci parametrii din care fiecare tablou renaște identic.",
       aboutVersion: "Varianta din browser",
       fam: ["ramurile", "bulele", "panglicile", "constelațiile", "mozaicurile", "cuburile"],
       reg: ["", "culorile neon", "pastelurile", "tablourile într-o singură cerneală", "culorile care se ceartă"],
@@ -171,6 +177,12 @@
       homeTitle: "Seva on the Home Screen",
       homeText: "You opened Seva from the Home Screen. Here the collection is separate from the one in Safari, and gifts received through a link open in Safari and join the collection there.\n\nTo have a single collection, open Seva in Safari.",
       understood: "Got it",
+      days: "Days", daysTitle: "Days to remember",
+      daysIntro: "Note down the birthdays of the people you care about and other special days. On the day, Seva reminds you when you open it. The days stay only on your phone, in the browser's memory.",
+      daysAdd: "Add a day", daysEmpty: "You haven't noted any day yet.", daysNameHint: "Name or occasion", daysKindBirthday: "Birthday", daysKindOther: "Another occasion",
+      daysSubBirthday: "birthday · {1}", daysSave: "Save", daysEditTitle: "A day to remember", daysToday: "today", daysTomorrow: "tomorrow",
+      daysTodayTitle: "Today is a day to remember", daysLineBirthday: "{1} · birthday",
+      daysIn: {"one": "in {1} day", "other": "in {1} days"},
       remindTitle: "Your collection lives only on this phone",
       remindText: "Your pieces live in the browser's memory, and Safari may clear it if the page is not opened for about a week. Export the collection as a file, so you can always bring it back.",
       remindNever: "You have not exported it yet.",
@@ -258,7 +270,7 @@
       aboutMoveTitle: "Keeping your collection safe",
       aboutMoveShort: "Here your collection lives in the browser's memory, not in an account. Export a copy now and then, as a file.",
       aboutMove: "The collection is a small text file (parameters, not images). Here it lives in this phone's browser memory, and Safari may clear it if the page is not opened for about a week. Export the collection now and then: the file can be imported back at any time, here or in the Seva app on another phone. Import only adds what is missing.",
-      aboutPrivacy: "This page asks for no permission and has no account. Your name, your collection and the learned preferences stay in the browser's memory, on your phone, and go nowhere. The collection keeps no images, only the parameters from which each piece is reborn identically.",
+      aboutPrivacy: "This page asks for no permission and has no account. Your name, your collection, the days you noted and the learned preferences stay in the browser's memory, on your phone, and go nowhere. The collection keeps no images, only the parameters from which each piece is reborn identically.",
       aboutVersion: "Browser version",
       fam: ["branches", "bubbles", "ribbons", "constellations", "mosaics", "cubes"],
       reg: ["", "neon colors", "pastels", "single-ink pieces", "colors that clash"],
@@ -303,6 +315,12 @@
       homeTitle: "Seva nella schermata Home",
       homeText: "Hai aperto Seva dalla schermata Home. Qui la collezione è separata da quella di Safari, e i regali ricevuti tramite link si aprono in Safari ed entrano nella collezione di lì.\n\nPer avere un'unica collezione, apri Seva da Safari.",
       understood: "Ho capito",
+      days: "Giorni", daysTitle: "Giorni da ricordare",
+      daysIntro: "Annota i compleanni delle persone care e altri giorni speciali. Quel giorno, Seva te lo ricorda quando la apri. I giorni restano solo sul tuo telefono, nella memoria del browser.",
+      daysAdd: "Aggiungi un giorno", daysEmpty: "Non hai ancora annotato nessun giorno.", daysNameHint: "Nome o occasione", daysKindBirthday: "Compleanno", daysKindOther: "Altra occasione",
+      daysSubBirthday: "compleanno · {1}", daysSave: "Salva", daysEditTitle: "Un giorno da ricordare", daysToday: "oggi", daysTomorrow: "domani",
+      daysTodayTitle: "Oggi è un giorno da ricordare", daysLineBirthday: "{1} · compleanno",
+      daysIn: {"one": "tra {1} giorno", "other": "tra {1} giorni"},
       remindTitle: "La tua collezione è solo su questo telefono",
       remindText: "I tuoi quadri stanno nella memoria del browser, e Safari può svuotarla se la pagina non viene aperta per circa una settimana. Esporta la collezione come file, per poterla recuperare in qualsiasi momento.",
       remindNever: "Non l'hai ancora mai esportata.",
@@ -390,7 +408,7 @@
       aboutMoveTitle: "La collezione al sicuro",
       aboutMoveShort: "Qui la collezione sta nella memoria del browser, non in un account. Ogni tanto esportane una copia, come file.",
       aboutMove: "La collezione è un piccolo file di testo (parametri, non immagini). Qui sta nella memoria del browser di questo telefono, e Safari può svuotarla se la pagina non viene aperta per circa una settimana. Ogni tanto esporta la collezione: il file si può reimportare in qualsiasi momento, qui o nell'app Seva su un altro telefono. L'importazione aggiunge solo ciò che manca.",
-      aboutPrivacy: "La pagina non chiede nessuna autorizzazione e non ha account. Il tuo nome, la collezione e le preferenze apprese stanno nella memoria del browser, sul tuo telefono, e non vanno da nessuna parte. La collezione non conserva immagini, ma i parametri da cui ogni quadro rinasce identico.",
+      aboutPrivacy: "La pagina non chiede nessuna autorizzazione e non ha account. Il tuo nome, la collezione, i giorni annotati e le preferenze apprese stanno nella memoria del browser, sul tuo telefono, e non vanno da nessuna parte. La collezione non conserva immagini, ma i parametri da cui ogni quadro rinasce identico.",
       aboutVersion: "Versione nel browser",
       fam: ["i rami", "le bolle", "i nastri", "le costellazioni", "i mosaici", "i cubi"],
       reg: ["", "i colori neon", "i pastelli", "i quadri in un solo inchiostro", "i colori che litigano"],
@@ -435,6 +453,12 @@
       homeTitle: "Seva en la pantalla de inicio",
       homeText: "Has abierto Seva desde la pantalla de inicio. Aquí la colección es distinta de la de Safari, y los regalos recibidos por enlace se abren en Safari y entran en la colección de allí.\n\nPara tener una sola colección, abre Seva desde Safari.",
       understood: "Entendido",
+      days: "Días", daysTitle: "Días para recordar",
+      daysIntro: "Apunta los cumpleaños de tus seres queridos y otros días especiales. Ese día, Seva te lo recuerda cuando la abres. Los días se quedan solo en tu teléfono, en la memoria del navegador.",
+      daysAdd: "Añadir un día", daysEmpty: "Aún no has apuntado ningún día.", daysNameHint: "Nombre u ocasión", daysKindBirthday: "Cumpleaños", daysKindOther: "Otra ocasión",
+      daysSubBirthday: "cumpleaños · {1}", daysSave: "Guardar", daysEditTitle: "Un día para recordar", daysToday: "hoy", daysTomorrow: "mañana",
+      daysTodayTitle: "Hoy es un día para recordar", daysLineBirthday: "{1} · cumpleaños",
+      daysIn: {"one": "en {1} día", "other": "en {1} días"},
       remindTitle: "Tu colección está solo en este teléfono",
       remindText: "Tus cuadros están en la memoria del navegador, y Safari puede vaciarla si la página no se abre durante una semana más o menos. Exporta la colección como archivo, para poder recuperarla cuando quieras.",
       remindNever: "Todavía no la has exportado nunca.",
@@ -522,7 +546,7 @@
       aboutMoveTitle: "La colección a salvo",
       aboutMoveShort: "Aquí la colección está en la memoria del navegador, no en una cuenta. Exporta una copia de vez en cuando, como archivo.",
       aboutMove: "La colección es un pequeño archivo de texto (parámetros, no imágenes). Aquí está en la memoria del navegador de este teléfono, y Safari puede vaciarla si la página no se abre durante una semana más o menos. Exporta la colección de vez en cuando: el archivo se puede volver a importar en cualquier momento, aquí o en la aplicación Seva de otro teléfono. La importación solo añade lo que falta.",
-      aboutPrivacy: "La página no pide ningún permiso y no tiene cuenta. Tu nombre, la colección y las preferencias aprendidas están en la memoria del navegador, en tu teléfono, y no salen de ahí. La colección no guarda imágenes, sino los parámetros de los que cada cuadro renace idéntico.",
+      aboutPrivacy: "La página no pide ningún permiso y no tiene cuenta. Tu nombre, la colección, los días apuntados y las preferencias aprendidas están en la memoria del navegador, en tu teléfono, y no salen de ahí. La colección no guarda imágenes, sino los parámetros de los que cada cuadro renace idéntico.",
       aboutVersion: "Versión del navegador",
       fam: ["las ramas", "las burbujas", "las cintas", "las constelaciones", "los mosaicos", "los cubos"],
       reg: ["", "los colores neón", "los pasteles", "los cuadros en una sola tinta", "los colores que se pelean"],
@@ -959,7 +983,9 @@
 
   // ================================================================ fereastra de întrebat
 
-  var modal = $("modal"), mInput = $("m-input"), mOk = $("m-ok"), mCancel = $("m-cancel"), mDone = null, mSync = null;
+  var modal = $("modal"), mInput = $("m-input"), mOk = $("m-ok"), mCancel = $("m-cancel"), mExtra = $("m-extra"), mDone = null, mSync = null, mNeed = false;
+  /** Răspunsul ferestrei când s-a apăsat butonul din stânga (de pildă „Șterge”). */
+  var EXTRA = {};
   var toastEl = $("toast"), toastTimer = 0;
   /** Un rând scurt care apare și trece. */
   function toast(text) {
@@ -967,7 +993,11 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2800);
   }
-  /** o: { title, text, input (îndemnul câmpului), ok, cancel }. Întoarce, prin then, textul scris sau true; null la Renunță. */
+  /**
+   * o: { title, text, input (îndemnul câmpului), ok, cancel, extra (un al treilea buton, în stânga), day (alegerile unei zile
+   * de ținut minte), need (fără text în câmp, fereastra nu se închide) }.
+   * Întoarce, prin then, textul scris sau true; null la Renunță; EXTRA la butonul din stânga.
+   */
   function ask(o) {
     return new Promise(function (resolve) {
       $("m-title").textContent = o.title || ""; $("m-title").hidden = !o.title;
@@ -975,6 +1005,9 @@
       mInput.hidden = !o.input; mInput.value = o.value || ""; mInput.placeholder = o.input || "";
       mOk.textContent = o.ok; mCancel.textContent = o.cancel || ""; mCancel.hidden = !o.cancel;
       $("m-gift").hidden = !o.gift;
+      $("m-day").hidden = !o.day;
+      mExtra.textContent = o.extra || ""; mExtra.hidden = !o.extra;
+      mNeed = !!o.need;
       mSync = o.sync || null;
       mDone = function (v) { mDone = null; mInput.blur(); modal.hidden = true; window.scrollTo(0, 0); resolve(v); };
       modal.hidden = false;
@@ -982,13 +1015,15 @@
   }
   mOk.addEventListener("click", function () {
     if (!mDone) return;
+    if (mNeed && !mInput.value.trim()) { mInput.focus(); return; }
     var v = mInput.hidden ? true : mInput.value, now = mSync;
     mSync = null;
     if (now) now(v);      // pe loc, în aceeași atingere
     mDone(v);
   });
   mCancel.addEventListener("click", function () { if (mDone) mDone(null); });
-  mInput.addEventListener("keydown", function (e) { if (e.key === "Enter" && mDone) mDone(mInput.value); });
+  mExtra.addEventListener("click", function () { if (mDone) mDone(EXTRA); });
+  mInput.addEventListener("keydown", function (e) { if (e.key === "Enter" && mDone && !(mNeed && !mInput.value.trim())) mDone(mInput.value); });
   // după ce tastatura se strânge, pagina revine la locul ei
   mInput.addEventListener("blur", function () { setTimeout(function () { window.scrollTo(0, 0); }, 60); });
 
@@ -1079,7 +1114,7 @@
   var btn = { clear: $("clear"), compose: $("compose"), keep: $("keep"), another: $("another"), again: $("again"), backBoard: $("back-board"), give: $("give") };
   label(btn.clear, "undo", T.clear); label(btn.compose, "spark", T.compose); label(btn.keep, "frame", T.keep);
   label(btn.another, "swap", T.another); label(btn.again, "pen", T.again); label(btn.backBoard, "back", T.backToBoard); label(btn.give, "mail", T.gift);
-  label($("to-collection"), "grid", T.collection);
+  label($("to-collection"), "grid", T.collection); label($("to-days"), "cal", T.days);
   /**
    * Butoanele planșei își potrivesc textul după lățimea ecranului. „Reia” și „Compune” stau de obicei la lățimea lor, la
    * mijloc; dacă într-o limbă nu încap amândouă, își împart rândul ca celelalte.
@@ -1091,12 +1126,11 @@
     if (wide) fitRow(pair, 17);
     fitRow([btn.keep, btn.another, btn.again], 15);
     fitRow([btn.backBoard, btn.give], 15);
-    // sus: dacă pastilele cu semne ar atinge numele din mijloc, rămân doar cuvintele
-    var about = $("to-about"), coll = $("to-collection"), brand = document.querySelector("#v-board .brand");
-    if (about._text && brand && brand.getBoundingClientRect().width > 0) {
-      [about, coll].forEach(function (b) { dress(b, 15, true); });
-      var m = brand.getBoundingClientRect();
-      if (about.getBoundingClientRect().right + 6 > m.left || coll.getBoundingClientRect().left - 6 < m.right) [about, coll].forEach(function (b) { dress(b, 15, false); });
+    // sus: Despre, Zile, Colecția. Dacă cu semne nu ar încăpea pe rând, rămân doar cuvintele
+    var three = [$("to-about"), $("to-days"), $("to-collection")];
+    if (three.every(function (b) { return !!b._text; })) {
+      var wide3 = three.reduce(function (sum, b) { return sum + need(b, 15, true) + 34; }, 0) + 20 > window.innerWidth - 28;
+      three.forEach(function (b) { dress(b, 15, !wide3); });
     }
   }
 
@@ -2378,6 +2412,147 @@
     Store.set("seva.unsaved", "0"); Store.set("seva.export_at", now); Store.set("seva.safe_at", now);
     paintAbout();
   }
+  // ================================================================ zilele de ținut minte (Days.kt, DaysActivity.kt)
+  //
+  // Omul își notează zilele de naștere ale prietenilor sau alte zile speciale, iar în ziua respectivă Seva i le amintește
+  // când o deschide: o fereastră, o singură dată pe zi, și un punct pe butonul „Zile”. Pagina nu trimite notificări.
+  // Zilele stau în memoria browserului, sub cheia seva.days, în aceeași formă ca în aplicația de Android; nu intră în
+  // fișierul colecției.
+  var Days = (function () {
+    var BIRTHDAY = 0, OTHER = 1;
+    var LENGTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    function leap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+    /** Ziua din lună în care se ține în anul dat: 29 februarie se ține pe 28 în anii obișnuiți. */
+    function heldDay(day, month, year) { return month === 2 && day === 29 && !leap(year) ? 28 : day; }
+    function epochDay(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+    /** Câte zile mai sunt, de azi (y, m, d), până când se ține din nou ziua (day, month). 0 = azi. */
+    function until(day, month, y, m, d) {
+      var year = y, held = heldDay(day, month, year);
+      if (month < m || (month === m && held < d)) { year++; held = heldDay(day, month, year); }
+      return epochDay(year, month, held) - epochDay(y, m, d);
+    }
+    function parse(text) {
+      var out = [], arr;
+      try { arr = JSON.parse(text || "[]"); } catch (e) { arr = []; }
+      if (!Array.isArray(arr)) return out;
+      arr.forEach(function (o, i) {
+        if (!o) return;
+        var month = o.m | 0, day = o.d | 0, name = String(o.name || "").trim();
+        // o înregistrare stricată se sare, nu le strică pe celelalte
+        if (month < 1 || month > 12 || day < 1 || day > LENGTH[month - 1] || !name) return;
+        out.push({ id: String(o.id || "z" + i), name: name, day: day, month: month, kind: (o.k | 0) === OTHER ? OTHER : BIRTHDAY });
+      });
+      return out;
+    }
+    function format(list) { return JSON.stringify(list.map(function (z) { return { id: z.id, name: z.name, d: z.day, m: z.month, k: z.kind }; })); }
+    function load() { return parse(Store.get("seva.days")); }
+    function save(list) { Store.set("seva.days", format(list)); }
+    function now() { var t = new Date(); return [t.getFullYear(), t.getMonth() + 1, t.getDate()]; }
+    function left(z) { var n = now(); return until(z.day, z.month, n[0], n[1], n[2]); }
+    function today() { return load().filter(function (z) { return left(z) === 0; }); }
+    /** Cum se spune o zi într-un rând: „Maria · zi de naștere” sau, la altă ocazie, doar numele ei. */
+    function line(z) { return z.kind === BIRTHDAY ? fmt(T.daysLineBirthday, z.name) : z.name; }
+    /** „14 martie”, în limba paginii. */
+    function dateLabel(day, month) {
+      try { return new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" }).format(new Date(2024, month - 1, day)); } catch (e) { return day + "." + month; }
+    }
+    function monthName(month) {
+      try { return new Intl.DateTimeFormat(lang, { month: "long" }).format(new Date(2024, month - 1, 1)); } catch (e) { return String(month); }
+    }
+    /** „azi”, „mâine”, „peste N zile”. */
+    function when(n) {
+      if (n === 0) return T.daysToday;
+      if (n === 1) return T.daysTomorrow;
+      var f = T.daysIn, form = lang === "ro" && f.few && n % 100 >= 1 && n % 100 <= 19 ? f.few : f.other;
+      return fmt(form, n);
+    }
+    return { BIRTHDAY: BIRTHDAY, OTHER: OTHER, LENGTH: LENGTH, until: until, parse: parse, format: format, load: load, save: save, now: now, left: left,
+      today: today, line: line, dateLabel: dateLabel, monthName: monthName, when: when };
+  })();
+
+  var daysBox = $("days"), toDays = $("to-days");
+  $("d-birthday-t").textContent = T.daysKindBirthday; $("d-other-t").textContent = T.daysKindOther;
+  var dDay = $("d-day"), dMonth = $("d-month");
+  (function () { for (var m = 1; m <= 12; m++) { var o = document.createElement("option"); o.value = String(m); o.textContent = Days.monthName(m); dMonth.appendChild(o); } })();
+  /** Luna aleasă hotărăște până la cât urcă ziua; ziua deja aleasă rămâne, dacă încape. */
+  function fillDays(keep) {
+    var max = Days.LENGTH[(parseInt(dMonth.value, 10) || 1) - 1];
+    dDay.textContent = "";
+    for (var d = 1; d <= max; d++) { var o = document.createElement("option"); o.value = String(d); o.textContent = String(d); dDay.appendChild(o); }
+    dDay.value = String(Math.min(keep || 1, max));
+  }
+  dMonth.addEventListener("change", function () { fillDays(parseInt(dDay.value, 10) || 1); });
+
+  /** Punctul de pe butonul „Zile”: aprins doar în zilele în care se ține ceva din lista omului. */
+  function paintDot() { toDays.classList.toggle("today", Days.today().length > 0); }
+
+  /** Fereastra unei zile: una nouă (fără `existing`) sau una de schimbat, care poate fi și ștearsă. */
+  function editDay(existing) {
+    var n = Days.now();
+    dMonth.value = String(existing ? existing.month : n[1]);
+    fillDays(existing ? existing.day : n[2]);
+    $("d-birthday").checked = !(existing && existing.kind === Days.OTHER);
+    $("d-other").checked = !!(existing && existing.kind === Days.OTHER);
+    ask({ title: T.daysEditTitle, input: T.daysNameHint, value: existing ? existing.name : "", ok: T.daysSave, cancel: T.cancel, extra: existing ? T.del : "", day: true, need: true }).then(function (v) {
+      if (v === null) return;
+      var list = Days.load();
+      if (v === EXTRA) list = list.filter(function (z) { return z.id !== existing.id; });
+      else {
+        var day = parseInt(dDay.value, 10) || 1, month = parseInt(dMonth.value, 10) || 1, kind = $("d-other").checked ? Days.OTHER : Days.BIRTHDAY, name = String(v).trim();
+        var current = existing ? list.filter(function (z) { return z.id === existing.id; })[0] : null;
+        if (current) { current.name = name; current.day = day; current.month = month; current.kind = kind; }
+        else list.push({ id: "z" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), name: name, day: day, month: month, kind: kind });
+      }
+      Days.save(list);
+      paintDays(); paintDot();
+    });
+  }
+
+  /** Ecranul „Zile de ținut minte”: lista, de la ziua care urmează prima. */
+  function paintDays() {
+    daysBox.textContent = "";
+    var back = el("button", "pill flow", T.back); back.type = "button";
+    back.addEventListener("click", function () { go("board"); });
+    daysBox.appendChild(back);
+    daysBox.appendChild(el("h1", null, T.daysTitle));
+    daysBox.appendChild(el("p", "intro", T.daysIntro));
+    var add = el("button", "btn"); add.type = "button"; add.id = "days-add";
+    label(add, "plus", T.daysAdd);
+    add.addEventListener("click", function () { editDay(null); });
+    daysBox.appendChild(add);
+    var list = Days.load().map(function (z) { return { z: z, left: Days.left(z) }; });
+    list.sort(function (a, b) { return a.left - b.left || a.z.name.toLowerCase().localeCompare(b.z.name.toLowerCase()); });
+    if (!list.length) { daysBox.appendChild(el("p", "none", T.daysEmpty)); return; }
+    list.forEach(function (it) {
+      var z = it.z, row = el("button", "day" + (it.left === 0 ? " today" : "")), what = el("span", "what"), date = Days.dateLabel(z.day, z.month);
+      row.type = "button";
+      what.appendChild(el("span", "name", z.name));
+      what.appendChild(el("span", "sub", z.kind === Days.BIRTHDAY ? fmt(T.daysSubBirthday, date) : date));
+      row.appendChild(what);
+      row.appendChild(el("span", "left", Days.when(it.left)));
+      row.addEventListener("click", function () { editDay(z); });
+      daysBox.appendChild(row);
+    });
+  }
+  onShow.days = function () { daysBox.scrollTop = 0; paintDays(); };
+  toDays.addEventListener("click", function () { go("days"); });
+
+  /**
+   * La prima deschidere din zi, dacă azi se ține vreo zi notată: o fereastră care le spune. Nu se repetă în aceeași zi.
+   * Întoarce true dacă a arătat fereastra (ca îndemnul de a exporta colecția să aștepte altă dată).
+   */
+  function announceDays() {
+    paintDot();
+    if (!modal.hidden || rv || Medals.opened() || document.body.getAttribute("data-view") !== "board") return false;
+    var key = Days.now().join("-");
+    if (Store.get("seva.days_seen") === key) return false;
+    var list = Days.today();
+    if (!list.length) return false;
+    Store.set("seva.days_seen", key);
+    ask({ title: T.daysTodayTitle, text: list.map(Days.line).join("\n"), ok: T.understood });
+    return true;
+  }
+
   function standalone() {
     try { return window.navigator.standalone === true || !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); } catch (e) { return false; }
   }
@@ -2835,13 +3010,14 @@
   state();
   layout();
   // la întoarcerea pe planșă sau în pagină (poate într-o zi nouă): „În colecție” se aprinde, dacă între timp s-a făcut loc
-  onShow.board = function () { if (!rv) state(); Medals.later(); };
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && !rv) state(); if (!document.hidden) { Medals.later(); setTimeout(remind, 1200); } });
+  onShow.board = function () { if (!rv) state(); Medals.later(); announceDays(); };
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && !rv) state(); if (!document.hidden) { Medals.later(); setTimeout(function () { if (!announceDays()) remind(); }, 1200); } });
 
   // la prima deschidere: numele cu care vor fi semnate tablourile. Fără cont, fără verificare.
   // un dar deschis din pagina de dar (#g=COD) intră în colecție după aceea
   // apoi anunțul variantei din browser (o singură dată) și, din când în când, îndemnul de a exporta colecția
-  function start() { welcome().then(function (shown) { takeHash(); Medals.celebrate(); if (!shown) remind(); }); }
+  // și, la prima deschidere din zi, zilele de ținut minte care se țin azi
+  function start() { welcome().then(function (shown) { takeHash(); Medals.celebrate(); paintDot(); if (!announceDays() && !shown) remind(); }); }
   try { localStorage.removeItem("seva.test_often"); } catch (e) { }      // rămas din paginile de probă
   if (/Android/i.test(navigator.userAgent || "")) {
     // pe Android, Seva este aplicația din Google Play; pagina aceasta e doar puntea pentru iPhone
