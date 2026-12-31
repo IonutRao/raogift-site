@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "27";
+  var BUILD = "28";
   // limbile paginii, cu numele lor, în ordinea în care apar la alegere
   var LANGS = [["ro", "Română"], ["en", "English"], ["it", "Italiano"], ["es", "Español"]];
   function knownLang(tag) { return LANGS.some(function (l) { return l[0] === tag; }); }
@@ -1044,16 +1044,16 @@
   /** Are ceva pe spate: un gând, urma unuia ars, sau ștampila unei ocazii. */
   function hasBack(p) { return !!p.note || !!p.burned || (p.occasion | 0) !== 0; }
 
-  /** Crăciunul se poate alege doar în sezon, de la 1 până la 26 decembrie; apoi îi ia locul Anul Nou. */
+  /** Crăciunul se poate alege doar în perioada lui, de la 1 până la 27 decembrie (două zile după Crăciun); apoi îi ia locul Anul Nou. */
   function christmasSeason() {
     var d = new Date();
-    return d.getMonth() === 11 && d.getDate() <= 26;
+    return d.getMonth() === 11 && d.getDate() <= 27;
   }
 
-  /** Anul Nou se poate alege de la 27 decembrie până la 14 ianuarie. */
+  /** Anul Nou se poate alege de la 28 decembrie până la 14 ianuarie. */
   function newYearSeason() {
     var d = new Date();
-    return (d.getMonth() === 11 && d.getDate() >= 27) || (d.getMonth() === 0 && d.getDate() <= 14);
+    return (d.getMonth() === 11 && d.getDate() >= 28) || (d.getMonth() === 0 && d.getDate() <= 14);
   }
 
   /** Linkul darului: plicul din familia de culori a tabloului, în limba celui care dăruiește, apoi codul. */

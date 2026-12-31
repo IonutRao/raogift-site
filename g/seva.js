@@ -609,7 +609,9 @@
       }
       this._paint(p);
     }
-    _font(p) { this.ctx.font = `${p.italic ? "italic " : ""}${p.bold ? "bold " : ""}${p.size}px Georgia, "Times New Roman", Times, serif`; }
+    // `lining` = cifre drepte, toate la fel de înalte: Georgia, pe iPhone, le desenează „de text” (2 și 0 mici, 7 coborât),
+    // ceea ce nu se potrivește unui an scris singur pe un sigiliu
+    _font(p) { this.ctx.font = `${p.italic ? "italic " : ""}${p.bold ? "bold " : ""}${p.size}px ${p.lining ? "" : "Georgia, "}"Times New Roman", Times, serif`; }
     /** Lățimea unui text, cu tot cu spațiul dintre litere (ca Paint.measureText). */
     measureText(str, p) { this._font(p); return f(this.ctx.measureText(str).width + (p.letterSpacing || 0) * p.size * str.length); }
     drawText(s, x, y, p) {
@@ -2952,7 +2954,7 @@
       var fs = Math.min(W * 0.4, H * 0.2), oc = document.createElement("canvas"), ow = Math.ceil(fs * 2.6), oh = Math.ceil(fs * 1.3);
       oc.width = ow; oc.height = oh;
       var o = oc.getContext("2d");
-      o.font = "bold " + fs + "px Georgia, 'Times New Roman', Times, serif"; o.textAlign = "center"; o.textBaseline = "middle"; o.fillStyle = "#fff";
+      o.font = "bold " + fs + "px 'Times New Roman', Times, serif";      // fără Georgia: cifrele anului, drepte o.textAlign = "center"; o.textBaseline = "middle"; o.fillStyle = "#fff";
       o.fillText(String(year), ow / 2, oh / 2);
       var px = o.getImageData(0, 0, ow, oh).data, g = fs / 27;
       for (var gy = g / 2; gy < oh; gy += g) for (var gx = g / 2; gx < ow; gx += g) {
@@ -3077,7 +3079,7 @@
     if (occasion === 2) festiveStar(cv, bcx, tipY, sr * 0.6, seal.color);
     else if (occasion === 3 && year) {
       // sigiliul Anului Nou poartă anul
-      const yr = { style: "F", italic: false, bold: true, align: "center", size: sr * 0.6, color: seal.color };
+      const yr = { style: "F", italic: false, bold: true, lining: true, align: "center", size: sr * 0.6, color: seal.color };
       cv.drawText(String(year), bcx, tipY + sr * 0.21, yr);
     }
     else cv.drawText("S", bcx, add(tipY, mul(sr, 0.4)), seal);
