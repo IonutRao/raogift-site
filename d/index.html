@@ -294,7 +294,7 @@
   // Sărbătoarea de la deschiderea unui dar de ocazie: confetti (zi de naștere), ninsoare (Crăciun) sau artificii
   // (Anul Nou, desenate de Seva.fireworks), peste toată pagina, câteva secunde, cu sunetul ei. Tabloul rămâne neatins: ocazia e ambalajul darului.
   function festive(kind) {
-    try { var au = new Audio(kind === 3 ? "anulnou.m4a" : kind === 2 ? "craciun.m4a" : "aniversare.m4a"); au.volume = 0.8; var pr = au.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+    try { var au = new Audio(kind === 3 ? "anulnou.m4a?v=2" : kind === 2 ? "craciun.m4a" : "aniversare.m4a"); au.volume = 0.8; var pr = au.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var cv = document.createElement("canvas");
     cv.id = "fest"; cv.setAttribute("aria-hidden", "true");
