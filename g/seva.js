@@ -2702,9 +2702,9 @@
    * Plicul în care pleacă un dar: închis, pe lat, în culorile tabloului dinăuntru (hârtia și rama lui),
    * cu un sigiliu și două rânduri de text. Dă de bănuit, fără să arate nimic.
    */
-  function renderEnvelope(cv, w, h, p, title, from, secret, occasion) {
+  function renderEnvelope(cv, w, h, p, title, from, secret, occasion, year) {
     const pl = plan(w, h, p);
-    renderEnvelopePal(cv, w, h, pl.pal, pl.frameColor, title, from, secret, occasion);
+    renderEnvelopePal(cv, w, h, pl.pal, pl.frameColor, title, from, secret, occasion, year);
   }
 
   // ---- plicurile de ocazie (doar în pagină: aplicația nu mai desenează plicuri, darul pleacă doar ca link)
@@ -2713,6 +2713,15 @@
   // (crenguțe de brad cu boabe roșii, ninsoare, stea pe sigiliu). Plicul rămâne în culorile lui; ornamentele
   // se desenează peste hârtie, sub sigiliu și sub text. Totul e hotărât dinainte, din aceleași numere, ca plicul
   // din conversație și cel din pagină să fie același.
+
+  /**
+   * Anul pe care îl sărbătorește un dar de Anul Nou: cel care vine, dacă darul e făcut în decembrie, altfel cel în curs.
+   * `at` = clipa darului, în milisecunde; fără ea, clipa de acum.
+   */
+  function festiveYear(at) {
+    const d = at > 0 ? new Date(at) : new Date();
+    return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear();
+  }
 
   /** Un șir de numere „la întâmplare”, mereu același: ornamentele stau la fel pe orice plic. */
   function festiveRandom(seed) {
@@ -2729,7 +2738,7 @@
 
   /** Ornamentele de pe hârtie, sub sigiliu. */
   function festiveUnder(cv, u, body, pal, occasion, bcx, tipY, sr) {
-    const rnd = festiveRandom(occasion === 1 ? 20261 : 20262);
+    const rnd = festiveRandom(occasion === 1 ? 20261 : occasion === 3 ? 20263 : 20262);
     const L = body.left + 4 * u, T = body.top + 4 * u, W = (body.right - body.left) - 8 * u, H = (body.bottom - body.top) - 8 * u;
     if (occasion === 1) {
       // confetti: buline, fâșii de hârtie și câteva serpentine, în culorile plicului și în câteva culori de petrecere
@@ -2760,6 +2769,60 @@
           else { const tri = new Path(); tri.moveTo(0, -1.1 * size * u); tri.lineTo(1.0 * size * u, 0.8 * size * u); tri.lineTo(-1.0 * size * u, 0.8 * size * u); tri.close(); cv.drawPath(tri, fill); }
           cv.restore();
         }
+      }
+    } else if (occasion === 3) {
+      // Anul Nou: artificii de aur. Câteva jerbe mari, cu dâra rachetei dedesubt, scântei în patru colțuri și pulbere fină.
+      const g1 = pal.dark ? rgb(0xF4, 0xD4, 0x82) : rgb(0xB8, 0x8A, 0x2C), g2 = pal.dark ? rgb(0xFF, 0xEE, 0xC4) : rgb(0xD6, 0xA8, 0x40);
+      const g3 = pal.dark ? blend(pal.tip, rgb(0xFF, 0xFF, 0xFF), 0.3) : blend(pal.stem, rgb(0xB8, 0x8A, 0x2C), 0.35);
+      const spark = function (x, y, r, col, a) {
+        const p4 = new Path();
+        for (let i = 0; i < 8; i++) {
+          const an = (i * Math.PI) / 4, rr = i % 2 ? r * 0.2 : r;
+          if (i === 0) p4.moveTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); else p4.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr);
+        }
+        p4.close(); fill.color = withAlpha(col, a); cv.drawPath(p4, fill);
+      };
+      // pulberea
+      for (let i = 0; i < 70; i++) {
+        const x = L + rnd() * W, y = T + rnd() * H, r = (0.22 + rnd() * 0.42) * u, a = 0x60 + Math.floor(rnd() * 0x80);
+        if (!festiveFree(x, y, u, bcx, tipY, sr)) continue;
+        fill.color = withAlpha(rnd() < 0.5 ? g1 : g2, a); cv.drawCircle(x, y, r, fill);
+      }
+      // jerbele: [x, y, raza, câte raze, culoarea a doua]
+      const bursts = [[0.150, 0.40, 15.5, 18, 0], [0.855, 0.36, 16.5, 20, 1], [0.085, 0.80, 8.5, 12, 1], [0.925, 0.79, 9.5, 14, 0], [0.335, 0.165, 6.5, 11, 1], [0.675, 0.19, 7.2, 12, 0]];
+      for (const [fx, fy, R0, n, alt] of bursts) {
+        const x = body.left + (body.right - body.left) * fx, y = body.top + (body.bottom - body.top) * fy, R = R0 * u, turn = rnd() * Math.PI;
+        // dâra rachetei: un fir subțire, ușor aplecat, care se stinge spre jerbă
+        if (R0 > 12) {
+          const lean = (fx < 0.5 ? 1 : -1) * 6 * u, y0 = body.bottom - 5 * u, y1 = y + R * 1.12;
+          const trail = new Path();
+          trail.moveTo(x + lean, y0); trail.quadTo(x + lean * 0.25, (y0 + y1) / 2, x, y1);
+          stroke.color = withAlpha(g1, 0x58); stroke.width = 0.22 * u; cv.drawPath(trail, stroke);
+        }
+        for (let i = 0; i < n; i++) {
+          const an = turn + (i * 2 * Math.PI) / n + (rnd() - 0.5) * 0.12, len = R * (0.82 + rnd() * 0.18), dx = Math.cos(an), dy = Math.sin(an);
+          const drop = len * 0.1;                             // scânteile încep să cadă spre vârf
+          const col = i % 2 ? g1 : (alt ? g3 : g2);
+          const ray = new Path();
+          ray.moveTo(x + dx * len * 0.2, y + dy * len * 0.2);
+          ray.quadTo(x + dx * len * 0.65, y + dy * len * 0.65, x + dx * len, y + dy * len + drop);
+          if (!festiveFree(x + dx * len, y + dy * len + drop, u, bcx, tipY, sr)) continue;
+          stroke.color = withAlpha(col, 0xD8); stroke.width = (R0 > 12 ? 0.34 : 0.28) * u; cv.drawPath(ray, stroke);
+          fill.color = withAlpha(col, 0xF0); cv.drawCircle(x + dx * len, y + dy * len + drop, (R0 > 12 ? 0.62 : 0.48) * u, fill);
+          // un rând scurt, între raze
+          if (R0 > 8) {
+            const a2 = an + Math.PI / n, l2 = len * 0.5;
+            stroke.color = withAlpha(g2, 0x90); stroke.width = 0.22 * u;
+            cv.drawLine(x + Math.cos(a2) * l2 * 0.45, y + Math.sin(a2) * l2 * 0.45, x + Math.cos(a2) * l2, y + Math.sin(a2) * l2, stroke);
+          }
+        }
+        spark(x, y, R * 0.14, g2, 0xF0);
+      }
+      // scântei în patru colțuri, risipite
+      for (let i = 0; i < 16; i++) {
+        let x = 0, y = 0, k = 0;
+        do { x = L + rnd() * W; y = T + rnd() * H; k++; } while (!festiveFree(x, y, u, bcx, tipY, sr + 3 * u) && k < 30);
+        spark(x, y, (1.1 + rnd() * 1.5) * u, rnd() < 0.6 ? g1 : g2, 0xC0 + Math.floor(rnd() * 0x3F));
       }
     } else {
       // ninsoare: fulgi mărunți peste tot și câțiva fulgi cu șase brațe
@@ -2867,8 +2930,113 @@
     fill.color = color; cv.drawPath(star, fill);
   }
 
+  /**
+   * Artificiile de la deschiderea unui dar de Anul Nou (doar în browser): se lasă noaptea peste pagină, rachetele urcă
+   * și se sparg în aur și culori, iar jerba cea mare aprinde anul din scântei; apoi scânteile cad și lumina se întoarce.
+   * Clipele sunt aceleași ca în sunet (tools/anulnou_sunet.py); aplicația le va urma în Festive.kt.
+   * `cv` = pânza pusă peste pagină, `c` = contextul ei, deja la scara ecranului; pânza se scoate singură la sfârșit.
+   */
+  function fireworks(cv, c, W, H, year) {
+    var TOTAL = 8.2, RISE = 0.7, s = Math.max(0.8, Math.min(W, H * 0.62) / 390);
+    var SETS = [["#FFE9A8", "#F4D482", "#E8B84A"], ["#FFF6DC", "#FFE9A8", "#F4D482"], ["#FF9A7A", "#FFD0B8", "#F4D482"], ["#7FE0D0", "#D8FFF6", "#F4D482"], ["#C4A8FF", "#EDE0FF", "#F4D482"]];
+    // rachetele: lansarea, locul (din lățime și din înălțime), culorile, câte scântei, puterea
+    var ROCKETS = [[0.00, 0.27, 0.30, 0, 110, 1.00], [0.40, 0.74, 0.24, 1, 110, 1.05], [0.90, 0.50, 0.17, 2, 120, 1.15], [1.35, 0.17, 0.44, 3, 90, 0.85], [1.70, 0.84, 0.42, 4, 90, 0.85],
+      [2.20, 0.36, 0.21, 0, 110, 1.00], [2.50, 0.66, 0.31, 1, 110, 1.00], [2.75, 0.16, 0.27, 0, 150, 1.25], [2.75, 0.84, 0.27, 0, 150, 1.25],
+      [3.60, 0.14, 0.50, 0, 56, 0.60], [4.20, 0.87, 0.52, 1, 56, 0.60], [4.75, 0.30, 0.62, 0, 50, 0.55], [5.30, 0.72, 0.63, 1, 50, 0.50]];
+    var T_YEAR = 2.75 + RISE, YX = W / 2, YY = H * 0.36;
+    var parts = [], glow = [], i;
+    for (i = 0; i < ROCKETS.length; i++) ROCKETS[i] = { at: ROCKETS[i][0], x: ROCKETS[i][1] * W, y: ROCKETS[i][2] * H, set: SETS[ROCKETS[i][3]], n: ROCKETS[i][4], p: ROCKETS[i][5], willow: ROCKETS[i][5] > 1.2, lean: (Math.random() - 0.5) * 50 * s, done: false };
+    // scânteile anului: punctele cifrelor, luate dintr-o pânză ascunsă
+    var year_ = [];
+    try {
+      var fs = Math.min(W * 0.4, H * 0.2), oc = document.createElement("canvas"), ow = Math.ceil(fs * 2.6), oh = Math.ceil(fs * 1.3);
+      oc.width = ow; oc.height = oh;
+      var o = oc.getContext("2d");
+      o.font = "bold " + fs + "px Georgia, 'Times New Roman', Times, serif"; o.textAlign = "center"; o.textBaseline = "middle"; o.fillStyle = "#fff";
+      o.fillText(String(year), ow / 2, oh / 2);
+      var px = o.getImageData(0, 0, ow, oh).data, g = fs / 27;
+      for (var gy = g / 2; gy < oh; gy += g) for (var gx = g / 2; gx < ow; gx += g) {
+        if (px[(Math.floor(gy) * ow + Math.floor(gx)) * 4 + 3] < 128) continue;
+        var cset = SETS[Math.random() < 0.2 ? 1 : 0];
+        year_.push({ tx: YX + gx - ow / 2 + (Math.random() - 0.5) * g * 0.5, ty: YY + gy - oh / 2 + (Math.random() - 0.5) * g * 0.5, fly: 0.5 + Math.random() * 0.35,
+          fall: 6.0 + Math.random() * 0.6, vx: (Math.random() - 0.5) * 26 * s, col: cset[Math.floor(Math.random() * 3)], size: (1.25 + Math.random() * 0.85) * s, ph: Math.random() * 6.28 });
+      }
+    } catch (e) { year_ = []; }
+    function burst(r) {
+      var v0 = 330 * s * r.p;
+      for (var j = 0; j < r.n; j++) {
+        var a = Math.random() * 6.2832, shell = Math.random() < 0.38, v = v0 * (shell ? 0.94 + Math.random() * 0.1 : 0.3 + 0.62 * Math.sqrt(Math.random()));
+        // jerba cea mare e o salcie de aur: scânteile ei trăiesc mai mult și se apleacă mai tare
+        parts.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: (1.15 + Math.random() * 0.75) * (r.willow ? 1.5 : 1), col: r.set[Math.floor(Math.random() * 3)], size: (1.3 + Math.random() * 1.1) * s, ph: Math.random() * 6.28, g: (r.willow ? 92 : 62) * s, drag: 0.05 });
+      }
+      glow.push({ x: r.x, y: r.y, age: 0, r: 64 * s * r.p, col: r.set[0] });
+    }
+    var t0 = 0, last = 0;
+    function frame(now) {
+      if (!t0) { t0 = now; last = now; }
+      var t = (now - t0) / 1000, dt = Math.min((now - last) / 1000, 0.05); last = now;
+      if (t >= TOTAL) { cv.remove(); return; }
+      c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
+      c.clearRect(0, 0, W, H);
+      // noaptea
+      c.fillStyle = "rgba(6,7,16," + (0.82 * Math.min(t / 0.45, 1) * Math.max(0, Math.min((TOTAL - 0.15 - t) / 1.4, 1))).toFixed(3) + ")";
+      c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = "lighter"; c.lineCap = "round";
+      var j, p, u, a;
+      // rachetele care urcă, cu dâra lor
+      for (j = 0; j < ROCKETS.length; j++) {
+        var r = ROCKETS[j];
+        if (r.done || t < r.at) continue;
+        u = (t - r.at) / RISE;
+        if (u >= 1) { r.done = true; burst(r); continue; }
+        var e = 1 - Math.pow(1 - u, 2.2), rx = r.x + r.lean * (1 - e), ry = H + 12 + (r.y - H - 12) * e;
+        c.globalAlpha = 0.95; c.fillStyle = "#FFF6DC"; c.beginPath(); c.arc(rx, ry, 2.1 * s, 0, 6.2832); c.fill();
+        for (var q = 0; q < 2; q++) parts.push({ x: rx + (Math.random() - 0.5) * 3 * s, y: ry + Math.random() * 6 * s, vx: (Math.random() - 0.5) * 22 * s, vy: (20 + Math.random() * 50) * s, age: 0, life: 0.28 + Math.random() * 0.3, col: "#F4D482", size: (0.8 + Math.random() * 0.7) * s, ph: 0, g: 40 * s, drag: 0.3 });
+      }
+      // fulgerul fiecărei jerbe
+      for (j = glow.length - 1; j >= 0; j--) {
+        var gl = glow[j]; gl.age += dt; u = gl.age / 0.22;
+        if (u >= 1) { glow.splice(j, 1); continue; }
+        var gr = gl.r * (0.5 + 0.9 * u), grad = c.createRadialGradient(gl.x, gl.y, 0, gl.x, gl.y, gr);
+        grad.addColorStop(0, "rgba(255,246,220,1)"); grad.addColorStop(0.35, "rgba(244,212,130,0.45)"); grad.addColorStop(1, "rgba(244,212,130,0)");
+        c.globalAlpha = 0.75 * (1 - u) * (1 - u); c.fillStyle = grad; c.beginPath(); c.arc(gl.x, gl.y, gr, 0, 6.2832); c.fill();
+      }
+      // scânteile: aerul le frânează, greutatea le apleacă, iar spre sfârșit pâlpâie
+      for (j = parts.length - 1; j >= 0; j--) {
+        p = parts[j]; p.age += dt;
+        if (p.age >= p.life) { parts.splice(j, 1); continue; }
+        var dr = Math.pow(p.drag, dt);
+        p.vx *= dr; p.vy = p.vy * dr + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        u = p.age / p.life; a = Math.min(1, (1 - u) * 2.4);
+        if (u > 0.5) a *= 0.55 + 0.45 * Math.sin(t * 38 + p.ph);
+        c.globalAlpha = Math.max(0, a); c.strokeStyle = p.col; c.lineWidth = p.size;
+        c.beginPath(); c.moveTo(p.x - p.vx * 0.06, p.y - p.vy * 0.06); c.lineTo(p.x, p.y); c.stroke();
+      }
+      // anul, aprins din scântei
+      if (t >= T_YEAR) for (j = 0; j < year_.length; j++) {
+        p = year_[j];
+        var x, y, tt = t - T_YEAR;
+        if (t < p.fall) {
+          u = Math.min(tt / p.fly, 1); e = 1 - Math.pow(1 - u, 3);
+          x = YX + (p.tx - YX) * e; y = YY + (p.ty - YY) * e + Math.max(0, tt - p.fly) * 2.2 * s;
+          a = (0.72 + 0.28 * Math.sin(t * 9 + p.ph)) * Math.min(1, tt / 0.12);
+        } else {
+          var tf = t - p.fall;
+          x = p.tx + p.vx * tf; y = p.ty + (p.fall - T_YEAR - p.fly) * 2.2 * s + 150 * s * tf * tf;
+          a = Math.max(0, 1 - tf / 1.1) * (0.6 + 0.4 * Math.sin(t * 30 + p.ph));
+        }
+        if (a <= 0) continue;
+        c.globalAlpha = a * 0.22; c.fillStyle = p.col; c.beginPath(); c.arc(x, y, p.size * 2.6, 0, 6.2832); c.fill();
+        c.globalAlpha = a; c.beginPath(); c.arc(x, y, p.size, 0, 6.2832); c.fill();
+      }
+      c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
   /** Același plic, dintr-o paletă dată direct: pentru plicurile din cartonașele de link, pe familii de culori. */
-  function renderEnvelopePal(cv, w, h, pal, frameColor, title, from, secret, occasion) {
+  function renderEnvelopePal(cv, w, h, pal, frameColor, title, from, secret, occasion, year) {
     const u = div(h, 100);                                   // unitatea: un procent din înălțime
     cv.drawColor(blend(frameColor, BLACK, 0.35));
     // corpul plicului
@@ -2907,6 +3075,11 @@
     const bright = add(mul(0.299, red(pal.stem)), mul(0.587, green(pal.stem)), mul(0.114, blue(pal.stem))) > 140;
     const seal = { style: "F", italic: true, align: "center", size: mul(sr, 1.15), color: bright ? blend(pal.stem, BLACK, 0.7) : blend(pal.stem, WHITE, 0.85) };
     if (occasion === 2) festiveStar(cv, bcx, tipY, sr * 0.6, seal.color);
+    else if (occasion === 3 && year) {
+      // sigiliul Anului Nou poartă anul
+      const yr = { style: "F", italic: false, bold: true, align: "center", size: sr * 0.6, color: seal.color };
+      cv.drawText(String(year), bcx, tipY + sr * 0.21, yr);
+    }
     else cv.drawText("S", bcx, add(tipY, mul(sr, 0.4)), seal);
     // cele două rânduri, sub sigiliu
     const line = { style: "F", italic: true, align: "center", color: withAlpha(inkColor, 0xE6), size: mul(7.4, u) };
@@ -3040,6 +3213,13 @@
           cv.drawLine(sub(cx, mul(rad, 0.10)), add(sy, mul(rad, 0.16)), add(cx, mul(rad, 0.10)), add(sy, mul(rad, 0.16)), stroke);
           fill.color = withAlpha(inkColor, 0x90);
           cv.drawCircle(cx, sub(sy, mul(rad, 0.19)), mul(rad, 0.06), fill);
+        } else if (occ === 3) {
+          // o jerbă de artificii: opt raze în jurul unui gol, cele patru drepte mai lungi
+          const a0 = mul(rad, 0.07), a1 = mul(rad, 0.19), d0 = mul(rad, 0.045), d1 = mul(rad, 0.105);
+          cv.drawLine(add(cx, a0), sy, add(cx, a1), sy, stroke); cv.drawLine(sub(cx, a0), sy, sub(cx, a1), sy, stroke);
+          cv.drawLine(cx, add(sy, a0), cx, add(sy, a1), stroke); cv.drawLine(cx, sub(sy, a0), cx, sub(sy, a1), stroke);
+          cv.drawLine(add(cx, d0), add(sy, d0), add(cx, d1), add(sy, d1), stroke); cv.drawLine(sub(cx, d0), sub(sy, d0), sub(cx, d1), sub(sy, d1), stroke);
+          cv.drawLine(add(cx, d0), sub(sy, d0), add(cx, d1), sub(sy, d1), stroke); cv.drawLine(sub(cx, d0), add(sy, d0), sub(cx, d1), add(sy, d1), stroke);
         } else {
           // un fulg: trei linii încrucișate
           const fl = mul(rad, 0.17), hx = mul(fl, 0.5), hy = mul(fl, 0.8660254);
@@ -3172,7 +3352,6 @@
       if (burned) { note = null; noteBy = blank(by) ? null : by; }
       // ocazia darului, în doi biți din semne: 0 = fără, 1 = zi de naștere, 2 = Crăciun (3 = necunoscută, ca fără)
       let occasion = version >= 7 ? (flags >> 3) & 3 : 0;
-      if (occasion === 3) occasion = 0;
       // un dar de ocazie fără gând are totuși spate: ștampila, semnatarul și data
       if (occasion && noteBy === null) noteBy = blank(by) ? null : by;
       const n = u8();
@@ -3227,7 +3406,7 @@
     const who = utf8(sender, 80); u8(who.length); bytes(who);
     const note = utf8((p.note || "").substring(0, NOTE_MAX));
     // ocazia darului stă în doi biți din semne (8 și 16); un dar de ocazie are spate și fără gând
-    const occasion = coerce(p.occasion | 0, 0, 2);
+    const occasion = coerce(p.occasion | 0, 0, 3);
     const signed = note.length > 0 || !!p.burned || occasion !== 0;
     u8(p.gen);
     u8((p.secret && note.length > 0 ? 1 : 0) | (p.burned ? 2 : 0) | (signed ? 4 : 0) | (occasion << 3));
@@ -3360,7 +3539,7 @@
   return { Random, colorToHSV, HSVToColor, blend, withAlpha, hex, Palette, pickPalette, plan, innerRect, fit, layout, paramsFromCase, planInfo,
     render, ink, Path, Recorder, Canvas2D, NullCanvas,
     renderEnvelope, decode, signature, paramsFromPiece, CODE_VERSION, GEN, SHEET,
-    renderBack, stampFor, stampDate, renderEnvelopePal,
+    renderBack, stampFor, stampDate, renderEnvelopePal, festiveYear, fireworks,
     tierOf, renderBlank, distill, distill5, strokeBytes, STROKE_BUDGET, styleOf, read5, drawing5, STYLE_NAMES, todayStrokes, encode, envelopeKey, NOTE_MAX, features, linkCode, codeFromLink,
     ARMONIE, NEON, PASTEL, TUS, BRUT, REGISTERS, _internals: { f, F, hsv, luminance, contrast, mix, generate, wobble } };
 });

@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "26";
+  var BUILD = "27";
   // limbile paginii, cu numele lor, în ordinea în care apar la alegere
   var LANGS = [["ro", "Română"], ["en", "English"], ["it", "Italiano"], ["es", "Español"]];
   function knownLang(tag) { return LANGS.some(function (l) { return l[0] === tag; }); }
@@ -80,7 +80,7 @@
       aboutGiftB1: "Tabloul pleacă într-un plic închis, printr-un link.",
       aboutGiftB2: "Pe spate poți scrie un gând, o singură dată.",
       aboutGiftB3: "Top secret: se citește o dată, apoi arde.",
-      aboutGiftB4: "De ocazie: „La mulți ani” (zi de naștere sau onomastică) ori Crăciun, cu plic de sărbătoare.",
+      aboutGiftB4: "De ocazie: „La mulți ani” (zi de naștere sau onomastică), Crăciun ori Anul Nou, cu plic de sărbătoare.",
       aboutGift: "Un tablou poate fi dăruit: pleacă din colecția ta și rămâne doar amintirea lui. Pleacă într-un plic închis, în culorile lui, ca să rămână o surpriză; cine îl primește îl deschide în Seva și îl adaugă în colecția lui, cu numele tău pe el. Când îl dăruiești poți scrie un gând pe spate: tabloul se întoarce cu o atingere. Gândul poate fi marcat top secret; ce se întâmplă atunci afli când primești unul. Poți spune și că darul e de „La mulți ani” (o zi de naștere sau o onomastică) ori, în preajma sărbătorilor, de Crăciun: atunci ajunge într-un plic de sărbătoare, se deschide cu sărbătoarea lui și își poartă ștampila pe spate. Un tablou primit poate fi dăruit mai departe. Primirea și dăruirea sunt mereu gratuite.",
       aboutRarityTitle: "Tablouri rare",
       aboutRarityB1: "Raritatea se află abia când apeși Păstrează.",
@@ -148,10 +148,10 @@
       gift: "Dăruiește", giftLang: "r", gifted: "Dăruit", givenTab: "Dăruite", giftFailed: "Nu am putut pregăti darul.", linkCopied: "Linkul darului a fost copiat.",
       giftAsk: "Tabloul va pleca din colecția ta și va rămâne doar amintirea lui. Pleacă într-un plic închis; cine îl primește îl deschide și, dacă are Seva, îl adaugă în colecția lui.\n\nÎn WhatsApp, așteaptă o clipă să apară plicul deasupra mesajului, apoi trimite.",
       giftAskNow: "Tabloul pleacă într-un plic închis; cine îl primește îl deschide și, dacă are Seva, îl adaugă în colecția lui. La tine rămâne doar amintirea lui.\n\nÎn WhatsApp, așteaptă o clipă să apară plicul deasupra mesajului, apoi trimite.",
-      giftNoteHint: "Un gând pentru cel care îl primește (opțional)", secretCheck: "Top secret", occasionBirthday: "La mulți ani", occasionChristmas: "Crăciun",
+      giftNoteHint: "Un gând pentru cel care îl primește (opțional)", secretCheck: "Top secret", occasionBirthday: "La mulți ani", occasionChristmas: "Crăciun", occasionNewYear: "Anul Nou",
       givenEmpty: "Nu ai dăruit încă niciun tablou. Când o vei face, urma lui va rămâne aici.",
       turnOver: "Întoarce", reply: "Răspunde cu un tablou", fromWho: "de la %s", topSecret: "TOP SECRET",
-      stamp: ["", "LA MULȚI ANI", "CRĂCIUN FERICIT"], wish: ["", "La mulți ani!", "Crăciun fericit!"],
+      stamp: ["", "LA MULȚI ANI", "CRĂCIUN FERICIT", "ANUL NOU %d"], wish: ["", "La mulți ani!", "Crăciun fericit!", "La mulți ani!"],
       giftBad: "Linkul nu conține un tablou valid.", giftNewer: "E făcut cu o Seva mai nouă decât pagina aceasta.",
       giftReceived: "Un tablou de la %s a intrat în colecția ta.", giftReceivedMine: "Un tablou de-al tău a intrat în colecția ta.",
       giftReturned: "Tabloul s-a întors la tine, de la %s.", giftReturnedMine: "Tabloul tău s-a întors la tine.",
@@ -218,7 +218,7 @@
       aboutGiftB1: "The piece leaves in a sealed envelope, through a link.",
       aboutGiftB2: "You can write a thought on the back, once.",
       aboutGiftB3: "Top secret: it is read once, then it burns.",
-      aboutGiftB4: "For an occasion: a birthday or Christmas, in a festive envelope.",
+      aboutGiftB4: "For an occasion: a birthday, Christmas or New Year, in a festive envelope.",
       aboutGift: "A piece can be given: it leaves your collection and only its memory remains. It travels in a sealed envelope, in its own colors, so it stays a surprise; whoever receives it opens it in Seva and adds it to their collection, with your name on it. When you give it you can write a thought on the back: the piece turns over with a tap. The thought can be marked top secret; what happens then, you find out when you receive one. You can also say the gift is for a birthday or, around the holidays, for Christmas: it then arrives in a festive envelope, opens with its own celebration and carries its postmark on the back. A received piece can be given onward. Receiving and giving are always free.",
       aboutRarityTitle: "Rare pieces",
       aboutRarityB1: "Rarity shows only when you tap Keep.",
@@ -286,10 +286,10 @@
       gift: "Give", giftLang: "e", gifted: "Given", givenTab: "Given", giftFailed: "Could not prepare the gift.", linkCopied: "The gift link has been copied.",
       giftAsk: "The piece will leave your collection and only its memory will remain. It travels in a sealed envelope; whoever receives it opens it and, if they have Seva, adds it to their collection.\n\nIn WhatsApp, wait a moment for the envelope to appear above the message, then send.",
       giftAskNow: "The piece travels in a sealed envelope; whoever receives it opens it and, if they have Seva, adds it to their collection. Only its memory stays with you.\n\nIn WhatsApp, wait a moment for the envelope to appear above the message, then send.",
-      giftNoteHint: "A thought for whoever receives it (optional)", secretCheck: "Top secret", occasionBirthday: "Birthday", occasionChristmas: "Christmas",
+      giftNoteHint: "A thought for whoever receives it (optional)", secretCheck: "Top secret", occasionBirthday: "Birthday", occasionChristmas: "Christmas", occasionNewYear: "New Year",
       givenEmpty: "You have not given any piece yet. When you do, its trace will stay here.",
       turnOver: "Turn over", reply: "Reply with a piece", fromWho: "from %s", topSecret: "TOP SECRET",
-      stamp: ["", "HAPPY BIRTHDAY", "MERRY CHRISTMAS"], wish: ["", "Happy birthday!", "Merry Christmas!"],
+      stamp: ["", "HAPPY BIRTHDAY", "MERRY CHRISTMAS", "NEW YEAR %d"], wish: ["", "Happy birthday!", "Merry Christmas!", "Happy New Year!"],
       giftBad: "This link does not hold a valid piece.", giftNewer: "Made with a newer Seva than this page.",
       giftReceived: "A piece from %s has joined your collection.", giftReceivedMine: "A piece of yours has joined your collection.",
       giftReturned: "The piece has come back to you, from %s.", giftReturnedMine: "Your piece has come back to you.",
@@ -356,7 +356,7 @@
       aboutGiftB1: "Il quadro parte in una busta chiusa, con un link.",
       aboutGiftB2: "Sul retro puoi scrivere un pensiero, una sola volta.",
       aboutGiftB3: "Top secret: si legge una volta, poi brucia.",
-      aboutGiftB4: "Per un'occasione: compleanno o Natale, con busta di festa.",
+      aboutGiftB4: "Per un'occasione: compleanno, Natale o Capodanno, con busta di festa.",
       aboutGift: "Un quadro può essere regalato: lascia la tua collezione e ne resta solo il ricordo. Parte in una busta chiusa, nei suoi colori, perché resti una sorpresa; chi lo riceve lo apre in Seva e lo aggiunge alla sua collezione, con il tuo nome sopra. Quando lo regali puoi scrivere un pensiero sul retro: il quadro si gira con un tocco. Il pensiero può essere segnato come top secret; che cosa succede allora lo scopri quando ne ricevi uno. Puoi anche dire che il regalo è per un compleanno oppure, nel periodo delle feste, per Natale: allora arriva in una busta di festa, si apre con la sua festa e porta il suo timbro sul retro. Un quadro ricevuto può essere regalato a sua volta. Ricevere e regalare sono sempre gratuiti.",
       aboutRarityTitle: "Quadri rari",
       aboutRarityB1: "La rarità si scopre solo quando tocchi Conserva.",
@@ -424,10 +424,10 @@
       gift: "Regala", giftLang: "i", gifted: "Regalato", givenTab: "Regalati", giftFailed: "Impossibile preparare il regalo.", linkCopied: "Il link del regalo è stato copiato.",
       giftAsk: "Il quadro lascerà la tua collezione e ne resterà solo il ricordo. Parte in una busta chiusa; chi lo riceve la apre e, se ha Seva, lo aggiunge alla sua collezione.\n\nSu WhatsApp, aspetta un attimo che la busta compaia sopra il messaggio, poi invia.",
       giftAskNow: "Il quadro parte in una busta chiusa; chi lo riceve la apre e, se ha Seva, lo aggiunge alla sua collezione. A te resta solo il ricordo.\n\nSu WhatsApp, aspetta un attimo che la busta compaia sopra il messaggio, poi invia.",
-      giftNoteHint: "Un pensiero per chi lo riceve (facoltativo)", secretCheck: "Top secret", occasionBirthday: "Compleanno", occasionChristmas: "Natale",
+      giftNoteHint: "Un pensiero per chi lo riceve (facoltativo)", secretCheck: "Top secret", occasionBirthday: "Compleanno", occasionChristmas: "Natale", occasionNewYear: "Capodanno",
       givenEmpty: "Non hai ancora regalato nessun quadro. Quando lo farai, la sua traccia resterà qui.",
       turnOver: "Gira", reply: "Rispondi con un quadro", fromWho: "da %s", topSecret: "TOP SECRET",
-      stamp: ["", "BUON COMPLEANNO", "BUON NATALE"], wish: ["", "Buon compleanno!", "Buon Natale!"],
+      stamp: ["", "BUON COMPLEANNO", "BUON NATALE", "ANNO NUOVO %d"], wish: ["", "Buon compleanno!", "Buon Natale!", "Buon anno!"],
       giftBad: "Il link non contiene un quadro valido.", giftNewer: "È fatto con una Seva più recente di questa pagina.",
       giftReceived: "Un quadro da parte di %s è entrato nella tua collezione.", giftReceivedMine: "Un tuo quadro è entrato nella tua collezione.",
       giftReturned: "Il quadro è tornato da te, da parte di %s.", giftReturnedMine: "Il tuo quadro è tornato da te.",
@@ -494,7 +494,7 @@
       aboutGiftB1: "El cuadro viaja en un sobre cerrado, con un enlace.",
       aboutGiftB2: "En el reverso puedes escribir unas palabras, una sola vez.",
       aboutGiftB3: "Top secret: se lee una vez y luego arde.",
-      aboutGiftB4: "Para una ocasión: cumpleaños o Navidad, con sobre festivo.",
+      aboutGiftB4: "Para una ocasión: cumpleaños, Navidad o Año Nuevo, con sobre festivo.",
       aboutGift: "Un cuadro se puede regalar: sale de tu colección y solo queda su recuerdo. Viaja en un sobre cerrado, con sus colores, para que siga siendo una sorpresa; quien lo recibe lo abre en Seva y lo añade a su colección, con tu nombre en él. Al regalarlo puedes escribir unas palabras en el reverso: el cuadro se gira con un toque. El mensaje puede marcarse como top secret; qué pasa entonces lo descubres cuando recibes uno. También puedes decir que el regalo es de cumpleaños o, cerca de las fiestas, de Navidad: entonces llega en un sobre festivo, se abre con su celebración y lleva su sello en el reverso. Un cuadro recibido se puede volver a regalar. Recibir y regalar siempre es gratis.",
       aboutRarityTitle: "Cuadros raros",
       aboutRarityB1: "La rareza solo se descubre al tocar Guardar.",
@@ -562,10 +562,10 @@
       gift: "Regalar", giftLang: "s", gifted: "Regalado", givenTab: "Regalados", giftFailed: "No se pudo preparar el regalo.", linkCopied: "El enlace del regalo se ha copiado.",
       giftAsk: "El cuadro saldrá de tu colección y solo quedará su recuerdo. Viaja en un sobre cerrado; quien lo recibe lo abre y, si tiene Seva, lo añade a su colección.\n\nEn WhatsApp, espera un momento a que el sobre aparezca encima del mensaje y luego envía.",
       giftAskNow: "El cuadro viaja en un sobre cerrado; quien lo recibe lo abre y, si tiene Seva, lo añade a su colección. A ti solo te queda su recuerdo.\n\nEn WhatsApp, espera un momento a que el sobre aparezca encima del mensaje y luego envía.",
-      giftNoteHint: "Unas palabras para quien lo reciba (opcional)", secretCheck: "Top secret", occasionBirthday: "Cumpleaños", occasionChristmas: "Navidad",
+      giftNoteHint: "Unas palabras para quien lo reciba (opcional)", secretCheck: "Top secret", occasionBirthday: "Cumpleaños", occasionChristmas: "Navidad", occasionNewYear: "Año Nuevo",
       givenEmpty: "Aún no has regalado ningún cuadro. Cuando lo hagas, su huella quedará aquí.",
       turnOver: "Girar", reply: "Responder con un cuadro", fromWho: "de %s", topSecret: "TOP SECRET",
-      stamp: ["", "FELIZ CUMPLEAÑOS", "FELIZ NAVIDAD"], wish: ["", "¡Feliz cumpleaños!", "¡Feliz Navidad!"],
+      stamp: ["", "FELIZ CUMPLEAÑOS", "FELIZ NAVIDAD", "AÑO NUEVO %d"], wish: ["", "¡Feliz cumpleaños!", "¡Feliz Navidad!", "¡Feliz Año Nuevo!"],
       giftBad: "El enlace no contiene un cuadro válido.", giftNewer: "Está hecho con una Seva más nueva que esta página.",
       giftReceived: "Un cuadro de parte de %s ha entrado en tu colección.", giftReceivedMine: "Un cuadro tuyo ha entrado en tu colección.",
       giftReturned: "El cuadro ha vuelto a ti, de parte de %s.", giftReturnedMine: "Tu cuadro ha vuelto a ti.",
@@ -1032,26 +1032,33 @@
   // Întâi întrebarea, cu gândul de pe spate; apoi plicul, adică linkul, prin ce aplicație alege omul.
   // Linkul e scris de Seva.encode, la fel ca în aplicația de Android: un dar de pe iPhone se deschide la fel oriunde.
 
-  var gNote = $("g-note"), gSecret = $("g-secret"), gBirthday = $("g-birthday"), gChristmas = $("g-christmas");
+  var gNote = $("g-note"), gSecret = $("g-secret"), gBirthday = $("g-birthday"), gChristmas = $("g-christmas"), gNewYear = $("g-newyear");
   gNote.placeholder = T.giftNoteHint;
-  $("g-secret-t").textContent = T.secretCheck; $("g-birthday-t").textContent = T.occasionBirthday; $("g-christmas-t").textContent = T.occasionChristmas;
+  $("g-secret-t").textContent = T.secretCheck; $("g-birthday-t").textContent = T.occasionBirthday; $("g-christmas-t").textContent = T.occasionChristmas; $("g-newyear-t").textContent = T.occasionNewYear;
   // cel mult o ocazie
-  gBirthday.addEventListener("change", function () { if (gBirthday.checked) gChristmas.checked = false; });
-  gChristmas.addEventListener("change", function () { if (gChristmas.checked) gBirthday.checked = false; });
+  // cel mult o ocazie
+  var gOccasions = [gBirthday, gChristmas, gNewYear];
+  gOccasions.forEach(function (box) { box.addEventListener("change", function () { if (box.checked) gOccasions.forEach(function (other) { if (other !== box) other.checked = false; }); }); });
   gNote.addEventListener("blur", function () { setTimeout(function () { window.scrollTo(0, 0); }, 60); });
 
   /** Are ceva pe spate: un gând, urma unuia ars, sau ștampila unei ocazii. */
   function hasBack(p) { return !!p.note || !!p.burned || (p.occasion | 0) !== 0; }
 
-  /** Crăciunul se poate alege doar în sezon, de la 1 decembrie până la 6 ianuarie. */
+  /** Crăciunul se poate alege doar în sezon, de la 1 până la 26 decembrie; apoi îi ia locul Anul Nou. */
   function christmasSeason() {
     var d = new Date();
-    return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+    return d.getMonth() === 11 && d.getDate() <= 26;
+  }
+
+  /** Anul Nou se poate alege de la 27 decembrie până la 14 ianuarie. */
+  function newYearSeason() {
+    var d = new Date();
+    return (d.getMonth() === 11 && d.getDate() >= 27) || (d.getMonth() === 0 && d.getDate() <= 14);
   }
 
   /** Linkul darului: plicul din familia de culori a tabloului, în limba celui care dăruiește, apoi codul. */
   function giftLink(p) {
-    var envelope = T.giftLang + Seva.envelopeKey(Seva.paramsFromPiece(p, lang)) + (p.secret && p.note ? "s" : "") + (p.occasion === 1 ? "b" : p.occasion === 2 ? "c" : "");
+    var envelope = T.giftLang + Seva.envelopeKey(Seva.paramsFromPiece(p, lang)) + (p.secret && p.note ? "s" : "") + (p.occasion === 1 ? "b" : p.occasion === 2 ? "c" : p.occasion === 3 ? "n" : "");
     // codul pleacă cu o bară după fiecare 40 de semne (Seva.linkCode): altfel WhatsApp pe iPhone nu îl recunoaște ca link
     return "https://sevarao.com/g/" + envelope + "/#" + Seva.linkCode(Seva.encode(p, Store.author() || "", Store.authorId()));
   }
@@ -1072,14 +1079,14 @@
    */
   function giveAway(p, fresh, done) {
     var write = !hasBack(p);
-    gNote.value = ""; gSecret.checked = false; gBirthday.checked = false; gChristmas.checked = false;
-    $("g-christmas-row").hidden = !christmasSeason();
+    gNote.value = ""; gSecret.checked = false; gBirthday.checked = false; gChristmas.checked = false; gNewYear.checked = false;
+    $("g-christmas-row").hidden = !christmasSeason(); $("g-newyear-row").hidden = !newYearSeason();
     ask({ title: T.gift, text: fresh ? T.giftAskNow : T.giftAsk, gift: write, ok: T.gift, cancel: T.cancel, sync: function () {
       var before = { note: p.note, noteBy: p.noteBy, noteAt: p.noteAt, secret: p.secret, occasion: p.occasion };
       var undo = function () { p.note = before.note; p.noteBy = before.noteBy; p.noteAt = before.noteAt; p.secret = before.secret; p.occasion = before.occasion; };
       if (write) {
         var text = gNote.value.trim().substring(0, Seva.NOTE_MAX);
-        var occasion = gBirthday.checked ? 1 : (gChristmas.checked && christmasSeason() ? 2 : 0);
+        var occasion = gBirthday.checked ? 1 : (gChristmas.checked && christmasSeason() ? 2 : (gNewYear.checked && newYearSeason() ? 3 : 0));
         if (text.length > 0 || occasion !== 0) {
           // spatele se scrie o singură dată: gândul, dacă e, și ocazia, cu numele și clipa celui care dăruiește
           if (text.length > 0) p.note = text;
@@ -1912,7 +1919,7 @@
     var bcv = new Seva.Canvas2D(sheetB.getContext("2d"), S.w, S.h, mk);
     var at = p.noteAt > 0 ? p.noteAt : p.createdAt;
     Seva.renderBack(bcv, S.w, S.h, S.dp, params, isGone ? "" : (p.note || ""), Seva.signature(p.noteBy || "", at, lang), Seva.stampDate(at),
-      Seva.stampFor(bcv, S.w, S.h, S.dp, params, fcv), isGone || p.secret ? T.topSecret : null, p.occasion | 0, p.occasion ? T.stamp[p.occasion] : null);
+      Seva.stampFor(bcv, S.w, S.h, S.dp, params, fcv), isGone || p.secret ? T.topSecret : null, p.occasion | 0, p.occasion ? T.stamp[p.occasion].replace("%d", Seva.festiveYear(p.noteAt > 0 ? p.noteAt : p.createdAt)) : null);
     var out = mk(view.width, view.height), c = out.getContext("2d");
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
     c.drawImage(sheetB, 0, 0, S.w, S.h, 0, 0, out.width, out.height);
@@ -1976,8 +1983,8 @@
   /** Un dar abia sosit: își arată sărbătoarea, dacă are, apoi se întoarce singur pe spate (ViewActivity, „flip”). */
   function arrive(p) {
     if (!p) return;
-    if (p.occasion) arrivalTimers.push(setTimeout(function () { festive(p.occasion); }, 350));
-    if (hasBack(p)) arrivalTimers.push(setTimeout(function () { if (shown[viewAt] === p && !turned) flip(); }, p.occasion ? 2600 : 900));
+    if (p.occasion) arrivalTimers.push(setTimeout(function () { festive(p.occasion, Seva.festiveYear(p.noteAt > 0 ? p.noteAt : p.createdAt)); }, 350));
+    if (hasBack(p)) arrivalTimers.push(setTimeout(function () { if (shown[viewAt] === p && !turned) flip(); }, p.occasion === 3 && !calm() ? 7400 : p.occasion ? 2600 : 900));
   }
 
   // ---------------------------------------------------------------- gândul top secret: numărătoarea și focul
@@ -2170,14 +2177,17 @@
   // ---------------------------------------------------------------- sărbătoarea unui dar de ocazie (Festive.kt)
 
   /** Confetti (zi de naștere) sau ninsoare (Crăciun), peste tot ecranul, câteva secunde. Tabloul rămâne neatins: ocazia e ambalajul darului. */
-  function festive(kind) {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function calm() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  function festive(kind, year) {
+    if (calm()) return;
     var cv = document.createElement("canvas");
     cv.id = "fest"; cv.setAttribute("aria-hidden", "true");
     document.body.appendChild(cv);
     var k = Math.min(window.devicePixelRatio || 1, 2), W = window.innerWidth, H = window.innerHeight;
     cv.width = Math.round(W * k); cv.height = Math.round(H * k);
     var c = cv.getContext("2d"); c.scale(k, k);
+    // Anul Nou: artificiile, aceleași ca în pagina de dar
+    if (kind === 3) { Seva.fireworks(cv, c, W, H, year); return; }
     var total = kind === 2 ? 8 : 5.2, bits = [], i;
     var cols = ["#E8B84A", "#E8705A", "#4FB3A5", "#9B7BD8", "#F2E6CF", "#6FA8E8", "#E86FA8"];
     if (kind === 2) {

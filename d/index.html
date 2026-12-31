@@ -85,7 +85,7 @@
   <p id="update" class="muted" hidden></p>
   <p id="foot" class="muted" hidden></p>
 </main>
-<script src="seva.js?v=18"></script>
+<script src="seva.js?v=19"></script>
 <script>
 (function () {
   "use strict";
@@ -95,7 +95,7 @@
   var T = {
     ro: {
       title: "Un tablou pentru tine", envFrom: "de la %s", envOpen: "atinge ca să-l deschizi", secret: "TOP SECRET",
-      wish: ["", "La mulți ani!", "Crăciun fericit!"], stamp: ["", "LA MULȚI ANI", "CRĂCIUN FERICIT"],
+      wish: ["", "La mulți ani!", "Crăciun fericit!", "La mulți ani!"], stamp: ["", "LA MULȚI ANI", "CRĂCIUN FERICIT", "ANUL NOU %d"],
       hint: "Atinge plicul ca să-l deschizi", envLabel: "Deschide plicul", from: "de la %s",
       turn: "Atinge tabloul ca să-l întorci", cardLabel: "Întoarce tabloul",
       back: "Pe spate e scris un gând.", backSecret: "Pe spate e un gând top secret. Se citește doar în Seva.", backBurned: "Pe spate a fost un gând top secret.",
@@ -116,7 +116,7 @@
     },
     en: {
       title: "A piece for you", envFrom: "from %s", envOpen: "tap to open", secret: "TOP SECRET",
-      wish: ["", "Happy birthday!", "Merry Christmas!"], stamp: ["", "HAPPY BIRTHDAY", "MERRY CHRISTMAS"],
+      wish: ["", "Happy birthday!", "Merry Christmas!", "Happy New Year!"], stamp: ["", "HAPPY BIRTHDAY", "MERRY CHRISTMAS", "NEW YEAR %d"],
       hint: "Tap the envelope to open it", envLabel: "Open the envelope", from: "from %s",
       turn: "Tap the piece to turn it over", cardLabel: "Turn the piece over",
       back: "There is a thought written on the back.", backSecret: "There is a top secret thought on the back. It can only be read in Seva.", backBurned: "There was a top secret thought on the back.",
@@ -137,7 +137,7 @@
     },
     it: {
       title: "Un quadro per te", envFrom: "da parte di %s", envOpen: "tocca per aprirlo", secret: "TOP SECRET",
-      wish: ["", "Buon compleanno!", "Buon Natale!"], stamp: ["", "BUON COMPLEANNO", "BUON NATALE"],
+      wish: ["", "Buon compleanno!", "Buon Natale!", "Buon anno!"], stamp: ["", "BUON COMPLEANNO", "BUON NATALE", "ANNO NUOVO %d"],
       hint: "Tocca la busta per aprirla", envLabel: "Apri la busta", from: "da %s",
       turn: "Tocca il quadro per girarlo", cardLabel: "Gira il quadro",
       back: "Sul retro è scritto un pensiero.", backSecret: "Sul retro c'è un pensiero top secret. Si legge solo in Seva.", backBurned: "Sul retro c'era un pensiero top secret.",
@@ -158,7 +158,7 @@
     },
     es: {
       title: "Un cuadro para ti", envFrom: "de parte de %s", envOpen: "toca para abrirlo", secret: "TOP SECRET",
-      wish: ["", "¡Feliz cumpleaños!", "¡Feliz Navidad!"], stamp: ["", "FELIZ CUMPLEAÑOS", "FELIZ NAVIDAD"],
+      wish: ["", "¡Feliz cumpleaños!", "¡Feliz Navidad!", "¡Feliz Año Nuevo!"], stamp: ["", "FELIZ CUMPLEAÑOS", "FELIZ NAVIDAD", "AÑO NUEVO %d"],
       hint: "Toca el sobre para abrirlo", envLabel: "Abrir el sobre", from: "de %s",
       turn: "Toca el cuadro para girarlo", cardLabel: "Girar el cuadro",
       back: "En el reverso hay unas palabras escritas.", backSecret: "En el reverso hay un mensaje top secret. Solo se lee en Seva.", backBurned: "En el reverso hubo un mensaje top secret.",
@@ -232,10 +232,12 @@
   try {
     params = Seva.paramsFromPiece(piece, lang);
     var from = piece.from ? T.envFrom.replace("%s", piece.from) : T.envOpen;
-    // un dar de ocazie (zi de naștere sau Crăciun) vine în plicul lui de sărbătoare, cu urarea în loc de titlu
+    // un dar de ocazie (zi de naștere, Crăciun sau Anul Nou) vine în plicul lui de sărbătoare, cu urarea în loc de titlu
     var occasion = piece.occasion || 0;
+    // anul unui dar de Anul Nou: cel care vine, dacă darul a plecat în decembrie
+    var year = Seva.festiveYear(piece.noteAt > 0 ? piece.noteAt : piece.createdAt);
     if (occasion) document.title = T.wish[occasion];
-    Seva.renderEnvelope(new Seva.Canvas2D(envc.getContext("2d"), 1200, 630, mk), 1200, 630, params, occasion ? T.wish[occasion] : T.title, from, piece.secret && piece.note ? T.secret : null, occasion);
+    Seva.renderEnvelope(new Seva.Canvas2D(envc.getContext("2d"), 1200, 630, mk), 1200, 630, params, occasion ? T.wish[occasion] : T.title, from, piece.secret && piece.note ? T.secret : null, occasion, year);
   } catch (e) { words(T.title, T.failed); actions(true); return; }
 
   stage.hidden = false;
@@ -279,7 +281,7 @@
           var bcv = new Seva.Canvas2D(backSheet.getContext("2d"), S.w, S.h, mk);
           var at = piece.noteAt > 0 ? piece.noteAt : piece.createdAt;
           Seva.renderBack(bcv, S.w, S.h, S.dp, params, piece.note || "", Seva.signature(piece.noteBy || "", at, lang), Seva.stampDate(at), Seva.stampFor(bcv, S.w, S.h, S.dp, params, fcv), null,
-            occasion, occasion ? T.stamp[occasion] : null);
+            occasion, occasion ? T.stamp[occasion].replace("%d", year) : null);
           show(backSheet, backc);
           backc.hidden = false;
           hasBack = true;
@@ -289,10 +291,10 @@
   }
   setTimeout(drawArt, 120);
 
-  // Sărbătoarea de la deschiderea unui dar de ocazie: confetti (zi de naștere) sau ninsoare (Crăciun), peste toată
-  // pagina, câteva secunde, cu sunetul ei. Tabloul rămâne neatins: ocazia e ambalajul darului.
+  // Sărbătoarea de la deschiderea unui dar de ocazie: confetti (zi de naștere), ninsoare (Crăciun) sau artificii
+  // (Anul Nou, desenate de Seva.fireworks), peste toată pagina, câteva secunde, cu sunetul ei. Tabloul rămâne neatins: ocazia e ambalajul darului.
   function festive(kind) {
-    try { var au = new Audio(kind === 2 ? "craciun.m4a" : "aniversare.m4a"); au.volume = 0.8; var pr = au.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+    try { var au = new Audio(kind === 3 ? "anulnou.m4a" : kind === 2 ? "craciun.m4a" : "aniversare.m4a"); au.volume = 0.8; var pr = au.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var cv = document.createElement("canvas");
     cv.id = "fest"; cv.setAttribute("aria-hidden", "true");
@@ -300,6 +302,7 @@
     var k = Math.min(window.devicePixelRatio || 1, 2), W = window.innerWidth, H = window.innerHeight;
     cv.width = Math.round(W * k); cv.height = Math.round(H * k);
     var c = cv.getContext("2d"); c.scale(k, k);
+    if (kind === 3) { Seva.fireworks(cv, c, W, H, year); return; }
     var total = kind === 2 ? 8 : 5.2, bits = [], i;
     var cols = ["#E8B84A", "#E8705A", "#4FB3A5", "#9B7BD8", "#F2E6CF", "#6FA8E8", "#E86FA8"];
     if (kind === 2) {
@@ -386,7 +389,8 @@
         card.addEventListener("click", flip);
         card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
         show("turn", T.turn);
-        setTimeout(function () { if (!card.classList.contains("turned")) flip(); }, occasion ? 3200 : 1500);
+        // de Anul Nou, tabloul se întoarce abia când se stinge anul și se face iar lumină
+        setTimeout(function () { if (!card.classList.contains("turned")) flip(); }, occasion === 3 && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ? 7000 : occasion ? 3200 : 1500);
       } else if (piece.note || piece.burned) {
         show("back", piece.burned ? T.backBurned : piece.secret ? T.backSecret : T.back);
       }
