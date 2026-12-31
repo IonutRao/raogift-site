@@ -2954,7 +2954,8 @@
       var fs = Math.min(W * 0.4, H * 0.2), oc = document.createElement("canvas"), ow = Math.ceil(fs * 2.6), oh = Math.ceil(fs * 1.3);
       oc.width = ow; oc.height = oh;
       var o = oc.getContext("2d");
-      o.font = "bold " + fs + "px 'Times New Roman', Times, serif";      // fără Georgia: cifrele anului, drepte o.textAlign = "center"; o.textBaseline = "middle"; o.fillStyle = "#fff";
+      // fără Georgia: cifrele anului, drepte
+      o.font = "bold " + fs + "px 'Times New Roman', Times, serif"; o.textAlign = "center"; o.textBaseline = "middle"; o.fillStyle = "#fff";
       o.fillText(String(year), ow / 2, oh / 2);
       var px = o.getImageData(0, 0, ow, oh).data, g = fs / 27;
       for (var gy = g / 2; gy < oh; gy += g) for (var gx = g / 2; gx < ow; gx += g) {
